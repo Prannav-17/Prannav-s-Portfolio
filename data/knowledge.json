@@ -61,7 +61,7 @@
     "Where has he worked?",
     "Work history"
    ],
-   "answer": "Prannav has 3+ years of work experience. He spent two years in B2B SaaS as a Product Consultant at Freshworks (UK market, 2021 to 2023) and a Solutions Consultant at ZoomInfo (US market, 2023). After his MBA at IIM Kozhikode he joined Flipkart in June 2025 as Manager, Strategy and Planning.",
+   "answer": "Prannav has 3+ years of work experience. He spent 2+ years in B2B SaaS as a Product Consultant at Freshworks (UK market, 2021 to 2023) and a Solutions Consultant at ZoomInfo (US market, 2023). After his MBA at IIM Kozhikode he joined Flipkart in June 2025 as Manager, Strategy and Planning.",
    "source": "Resume",
    "visibility": "public"
   },
@@ -73,7 +73,7 @@
     "What is his education?",
     "Which MBA did he do?"
    ],
-   "answer": "MBA from IIM Kozhikode (2025) and a BBA from the University of Madras (2020, University Rank 10). He scored 98% in Class X and 92% in Class XII at Velammal Matriculation.",
+   "answer": "MBA from IIM Kozhikode (2025) and a BBA from the University of Madras (2020), where he was in the top 10 in all six semesters. At Velammal Matriculation he scored 98% in Class X, with a State Rank of 10 out of 1.3 Mn candidates (2015), and 92% in Class XII.",
    "source": "Resume",
    "visibility": "public"
   },
@@ -116,7 +116,7 @@
     "What does he do day to day at Flipkart?",
     "What are his responsibilities at Flipkart?"
    ],
-   "answer": "At Flipkart (Manager, Strategy and Planning, June 2025 to present) Prannav took Trust Shield from 0 to 1 (an A/B test measured a 5% lift in product-to-cart click-through), expanded serviceability from 4 to 66 cities in six months, built the CY2026 plan for the 25 Mn+ member loyalty base, built a festive season sell-out tracker in Apps Script that leadership used during sales, and set segment-wise pricing across INR 500+ Cr of event revenue.",
+   "answer": "At Flipkart (Manager, Strategy and Planning, June 2025 to present) Prannav took Trust Shield, a buyer-trust promise, from 0 to 1 on two fronts: in the app, five touchpoints lifted product-page-to-cart conversion by 5% in an A/B test; on the ground, Trust Shield went from 4 to 66 cities in six months. He also owned the P&L of the 25 Mn+ member loyalty base and built its CY2026 plan, built a daily festive season sell-out tracker in Apps Script that leadership used during sales, and set segment-wise pricing across INR 500+ Cr of event revenue.",
    "source": "Resume → Flipkart",
    "visibility": "public"
   },
@@ -126,9 +126,14 @@
    "questions": [
     "What is Trust Shield?",
     "Tell me about Trust Shield",
-    "What was the impact of Trust Shield?"
+    "What was the impact of Trust Shield?",
+    "Was the city expansion part of Trust Shield?",
+    "How was Trust Shield executed?",
+    "How was Trust Shield tested?",
+    "What was the result of Trust Shield?",
+    "Tell me about Trust Shield: how was it tested and what was the result?"
    ],
-   "answer": "Flipkart Trust Shield is a buyer trust product that Prannav took from 0 to 1 with Product and Ops. The pilot showed that buyer awareness was low, so he set up touchpoints across the buyer journey (5 in all) and defined the success metrics for the new flow. An A/B test measured a 5% lift in click-through from the product page to the cart.",
+   "answer": "Flipkart Trust Shield is a buyer-trust promise (a customer value proposition) that Prannav took from 0 to 1 with Product and Ops, on two fronts. In the product: the pilot showed buyer awareness was low, so he set up five touchpoints across the app and defined the success metrics; an A/B test measured a 5% uplift in conversion from the product page to the cart. On the ground: after a 4-city pilot set the business and ops SOPs, Trust Shield was expanded to 66 cities in six months, chosen by sell-out demand and service-centre availability.",
    "source": "Resume → Flipkart",
    "visibility": "public"
   },
@@ -150,9 +155,12 @@
    "category": "experience",
    "questions": [
     "What is his loyalty experience?",
-    "Has he worked on pricing or unit economics?"
+    "Has he worked on pricing or unit economics?",
+    "Did he own a P&L?",
+    "What P&L has he owned?",
+    "Has he owned a P&L?"
    ],
-   "answer": "Prannav built the CY2026 plan for Flipkart's 25 Mn+ member loyalty base (Flipkart Plus / Black). It combined GMV and revenue targets with the cost of each benefit offered to members, plus plans to monetize the base and the revenue that brings in, all phased month by month to Flipkart's seasonality and revenue plan. He also set segment-wise pricing across INR 500+ Cr of event revenue.",
+   "answer": "Prannav owned the P&L of Flipkart's 25 Mn+ member loyalty base (Flipkart Plus / Black) and built its CY2026 plan. The plan combined GMV and revenue targets with the cost of each benefit offered to members, plus plans to monetize the base and the revenue that brings in, all phased month by month to Flipkart's seasonality and revenue plan. He also set segment-wise pricing across INR 500+ Cr of event revenue.",
    "source": "Resume → Flipkart",
    "visibility": "public"
   },
@@ -163,7 +171,7 @@
     "What is the 4 to 66 cities work?",
     "Has he worked on supply chain or operations?"
    ],
-   "answer": "Serviceability started as a 4-city pilot that set the business and operations SOPs. Over six months Prannav helped expand it to 66 cities, which he chose by weighting sell-out demand across India and ranking cities by service-centre availability. The rollout hit SLA breaches and gaps in technical expertise in new cities, which were solved along the way. The 66 cities cover 40% of all India Mobiles volume.",
+   "answer": "The city expansion was the operational side of Trust Shield. It started as a 4-city pilot that set the business and operations SOPs. Over six months Prannav expanded it to 66 cities, chosen by weighting sell-out demand across India and ranking cities by service-centre availability. The rollout hit SLA breaches and gaps in technical expertise in new cities, which were solved along the way. The 66 cities cover 40% of all India Mobiles volume.",
    "source": "Resume → Flipkart",
    "visibility": "public"
   },
@@ -246,7 +254,7 @@
     "Has he worked cross-functionally?",
     "How does he work with other teams?"
    ],
-   "answer": "Most of his work has been across teams. At Flipkart he took Trust Shield from 0 to 1 with Product and Ops, defining the buyer journey across 5 touchpoints, and expanded serviceability from 4 to 66 cities across Ops, Category and Supply Chain. At Freshworks he was the bridge between Product Management and Presales, turning what UK customers asked for into product inputs.",
+   "answer": "Most of his work has been across teams. At Flipkart he took Trust Shield from 0 to 1 with Product and Ops: five touchpoints across the app on the product side, and an expansion from 4 to 66 cities across Ops, Category and Supply Chain on the ground. At Freshworks he was the bridge between Product Management and Presales, turning what UK customers asked for into product inputs.",
    "source": "Resume; Projects",
    "visibility": "public"
   },
@@ -278,7 +286,7 @@
     "What numbers can he show?",
     "What are his biggest results?"
    ],
-   "answer": "At Flipkart: Trust Shield, which he took from 0 to 1, showed a 5% lift in product-to-cart click-through in an A/B test; serviceability went from 4 to 66 cities in six months, covering 40% of all India Mobiles volume; and he set segment-wise pricing across INR 500+ Cr of event revenue. At Freshworks he generated USD 0.66+ Mn in ARR and protected USD 0.5+ Mn by analysing 500+ lost deals. At ZoomInfo he closed USD 0.22 Mn in ARR. At GSK his field sales app pilot lifted orders by 30% and an in-app reminder raised lines sold per order by 40%.",
+   "answer": "At Flipkart: Trust Shield, which he took from 0 to 1, showed a 5% uplift in product-page-to-cart conversion in an A/B test and went from 4 to 66 cities in six months, covering 40% of all India Mobiles volume; he owned the P&L of a 25 Mn+ member loyalty base; and he set segment-wise pricing across INR 500+ Cr of event revenue. At Freshworks he generated USD 0.66+ Mn in ARR and protected USD 0.5+ Mn by analysing 500+ lost deals. At ZoomInfo he closed USD 0.22 Mn in ARR. At GSK his field sales app pilot lifted orders by 30% and an in-app reminder raised lines sold per order by 40%.",
    "source": "Resume",
    "visibility": "public"
   },
@@ -542,7 +550,7 @@
     "Why is he a good product manager?",
     "What makes him different?"
    ],
-   "answer": "Prannav brings three things together. He spent 2+ years in front of B2B SaaS customers at Freshworks and ZoomInfo, turning what customers asked for into product inputs. At Flipkart he took Trust Shield from 0 to 1 (a 5% A/B-tested lift in product-to-cart click-through) and built the CY2026 plan for a 25 Mn+ member loyalty base. And he builds products himself: Let's Match is live with real users, alongside four enterprise prototypes. He has an MBA from IIM Kozhikode.",
+   "answer": "Prannav brings three things together. He spent 2+ years in front of B2B SaaS customers at Freshworks and ZoomInfo, turning what customers asked for into product inputs. At Flipkart he took Trust Shield from 0 to 1 (a 5% A/B-tested uplift in product-page-to-cart conversion) and owned the P&L of a 25 Mn+ member loyalty base. And he builds products himself: Let's Match is live with real users, alongside four enterprise prototypes. He has an MBA from IIM Kozhikode.",
    "source": "Resume; About page; Projects",
    "visibility": "public"
   },
@@ -769,6 +777,20 @@
    ],
    "answer": "Wharton research by Matthew Bidwell found external hires get \"significantly lower performance evaluations for their first two years on the job\" while being paid about 18% to 20% more. LinkedIn reports only 15% of employees say their organisation encouraged them to move to a new role, and that employees at companies with high internal mobility stay 60% longer. PeopleOS is for HR business partners and talent managers, bought by the CHRO. The north star is the share of roles filled internally. Suggested skills need human validation, matches always show their reasons, and there are no autonomous decisions on hiring, promotion, pay or ratings. Sources are linked on the PeopleOS page.",
    "source": "Projects → PeopleOS",
+   "visibility": "public"
+  },
+  {
+   "id": "assistant-case-study",
+   "category": "project",
+   "questions": [
+    "How was this assistant built?",
+    "Why is this site an assistant?",
+    "How does this chatbot work?",
+    "Tell me about this chatbot",
+    "Why did he build a chatbot portfolio?"
+   ],
+   "answer": "A recruiter usually wants one or two things from a portfolio: does he fit the role, what has he built, how to reach him. So the site is an assistant: ask, and the answer comes in a sentence or two with the relevant work linked. Common questions are answered instantly from a hand-written knowledge base, matched by keyword search with a check that the answer covers the whole question. Only uncovered questions go to a language model, which may use only those entries and says so when the site doesn't cover something. It never discusses salary or other people, and questions are logged anonymously so the gaps become new answers. The full case study is under the chat on the home page.",
+   "source": "Home → How this assistant works",
    "visibility": "public"
   }
  ]

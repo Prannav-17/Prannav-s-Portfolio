@@ -149,6 +149,23 @@ html.motion .avatar-wrap[data-h]{transform:scale(.4)}
 
 .hero h1{max-width:1020px;margin:16px auto 0;font-size:clamp(32px,4.3vw,60px)}
 .hero-sub{margin-top:26px;font-size:17px}
+/* Assistant case study, folded under the chat so the chat stays the focus */
+.cs{max-width:780px;margin:22px auto 0;text-align:left;background:rgba(255,255,255,.82);border:1px solid var(--line);border-radius:18px;backdrop-filter:blur(6px)}
+.cs summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:14px 18px;font-weight:600;font-size:15px;color:var(--ink)}
+.cs summary::-webkit-details-marker{display:none}
+.cs-tag{flex:none;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--acc);background:var(--sky5);padding:3px 9px;border-radius:99px}
+.cs-chev{margin-left:auto;color:var(--acc);transition:transform .25s}
+.cs[open] .cs-chev{transform:rotate(180deg)}
+.cs-body{padding:4px 20px 20px;border-top:1px solid var(--line)}
+.cs h3{font-size:12.5px;text-transform:uppercase;letter-spacing:.12em;color:var(--acc);margin:18px 0 6px}
+.cs p,.cs li{font-size:15px;line-height:1.55;color:var(--ink2)}
+.cs p{margin:0}
+.cs-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 26px}
+.cs ul,.cs-flow{margin:0;padding-left:20px}
+.cs li{margin:6px 0}
+.cs li::marker{color:var(--sky2)}
+.cs-flow li b{color:var(--ink)}
+@media (max-width:620px){.cs-grid{grid-template-columns:1fr}.cs summary{font-size:14px;padding:12px 14px}.cs-body{padding:2px 14px 16px}}
 .hero h1 .nw{white-space:nowrap}
 /* ---------- Main chat: the centrepiece ---------- */
 @property --ang{syntax:"<angle>";inherits:false;initial-value:0deg}
