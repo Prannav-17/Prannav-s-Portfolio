@@ -73,7 +73,7 @@ html.motion:not(.seen) .loader{display:block;position:fixed;inset:0;z-index:100;
 
 /* ---------- Header: floating glass pill ---------- */
 .hdr{position:fixed;top:12px;left:0;right:0;z-index:50;padding:0 16px;pointer-events:none}
-.hdr-pill{pointer-events:auto;max-width:1160px;margin:0 auto;height:60px;padding:0 8px 0 18px;display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(16px) saturate(1.6);backdrop-filter:blur(16px) saturate(1.6);border:1px solid rgba(14,165,233,.16);border-radius:999px;box-shadow:0 6px 24px rgba(11,37,64,.06);transition:max-width .6s var(--ease),height .4s var(--ease),background .4s,box-shadow .4s}
+.hdr-pill{pointer-events:auto;max-width:1160px;margin:0 auto;height:60px;padding:0 8px 0 18px;display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,.78);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(14,165,233,.16);border-radius:999px;box-shadow:0 6px 24px rgba(11,37,64,.06);transition:max-width .6s var(--ease),height .4s var(--ease),background .4s,box-shadow .4s}
 .hdr.scrolled .hdr-pill{max-width:880px;height:54px;background:rgba(255,255,255,.88);box-shadow:0 12px 36px rgba(11,37,64,.12)}
 .brand img{height:32px;display:block}
 .nav{position:relative;display:flex;gap:2px;align-items:center}
@@ -88,21 +88,26 @@ html.motion:not(.seen) .loader{display:block;position:fixed;inset:0;z-index:100;
 .sky{position:absolute;inset:0;pointer-events:none}
 .gridlines{position:absolute;inset:0;display:flex;justify-content:space-evenly}
 .gridlines i{width:1px;height:100%;background:linear-gradient(180deg,rgba(14,165,233,.16),rgba(14,165,233,0) 88%);transform-origin:top}
-.cl{position:absolute;border-radius:50%;filter:blur(56px);opacity:.9;animation:drift 18s ease-in-out infinite alternate}
-.c1{width:520px;height:520px;left:-150px;top:-140px;background:#bae6fd}
-.c2{width:430px;height:430px;right:-110px;top:30px;background:#dff2fe;animation-duration:23s}
-.c3{width:380px;height:380px;left:20%;bottom:-180px;background:#cdeefd;animation-duration:27s}
-.c4{width:260px;height:260px;right:16%;bottom:8%;background:#a5dcfb;opacity:.55;animation-duration:20s}
+/* Soft clouds are painted as radial gradients, not blurred circles: a blur filter is re-rendered on every frame they move */
+.cl{position:absolute;border-radius:50%;opacity:.9;background:radial-gradient(closest-side,var(--c) 52%,transparent);animation:drift 18s ease-in-out infinite alternate}
+.c1{width:640px;height:640px;left:-210px;top:-200px;--c:#bae6fd}
+.c2{width:540px;height:540px;right:-165px;top:-25px;--c:#dff2fe;animation-duration:23s}
+.c3{width:490px;height:490px;left:20%;bottom:-235px;--c:#cdeefd;animation-duration:27s}
+.c4{width:370px;height:370px;right:16%;bottom:8%;--c:#a5dcfb;opacity:.55;animation-duration:20s}
 @keyframes drift{from{translate:0 0}to{translate:46px 34px}}
-.spot{position:absolute;inset:0;background:radial-gradient(460px circle at var(--mx,50%) var(--my,28%),rgba(56,189,248,.13),transparent 62%)}
+/* The light that follows the pointer is moved with a transform, so it never repaints the hero */
+.spot{position:absolute;left:50%;top:28%;width:920px;height:920px;margin:-460px 0 0 -460px;border-radius:50%;background:radial-gradient(closest-side,rgba(56,189,248,.13),transparent 62%)}
+/* Looping hero animations rest while the hero is off screen */
+html.hero-off .hero .cl,html.hero-off .hero ::before,html.hero-off .hero ::after{animation-play-state:paused}
 .hero-in{position:relative}
 .avatar-wrap{position:relative;display:block;width:fit-content;margin:0 auto;padding:4px;border-radius:50%}
 .avatar-wrap::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(var(--sky),transparent 35%,var(--sky2) 55%,transparent 80%,var(--sky));animation:spin 5s linear infinite}
 .avatar{position:relative;display:block;width:84px;height:84px;border-radius:50%;object-fit:cover;border:3px solid #fff}
 @keyframes spin{to{transform:rotate(360deg)}}
 .badge{display:inline-flex;align-items:center;gap:9px;margin-top:0;padding:7px 15px;border-radius:999px;background:#fff;border:1px solid var(--sky5);box-shadow:0 4px 16px rgba(14,165,233,.13);font-size:12.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--acc)}
-.pulse{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--sky2);animation:pulse 2s infinite}
-@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(14,165,233,.55)}70%{box-shadow:0 0 0 9px rgba(14,165,233,0)}100%{box-shadow:0 0 0 0 rgba(14,165,233,0)}}
+.pulse{position:relative;display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--sky2)}
+.pulse::after{content:"";position:absolute;inset:0;border-radius:50%;background:inherit;animation:pulse 2s infinite}
+@keyframes pulse{0%{transform:scale(1);opacity:.55}70%,100%{transform:scale(3.2);opacity:0}}
 .hl{font-family:var(--serif);font-style:italic;font-weight:400;font-size:1.1em;letter-spacing:-.02em;color:var(--acc);padding:0 .06em;background:linear-gradient(transparent 70%,var(--sky4) 70%,var(--sky4) 86%,transparent 86%) no-repeat 0 0/100% 100%;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 html.motion .hl{background-size:0% 100%;transition:background-size 1.3s var(--ease)}
 html.motion .hl.on{background-size:100% 100%}
@@ -111,7 +116,7 @@ html.motion [data-h]{opacity:0;transform:translateY(28px)}
 html.motion .avatar-wrap[data-h]{transform:scale(.4)}
 
 /* ---------- Chat ---------- */
-.chat{position:relative;max-width:840px;margin:42px auto 0;text-align:left;background:rgba(255,255,255,.92);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid var(--sky5);border-radius:28px;box-shadow:0 0 0 8px rgba(186,230,253,.32),0 26px 60px rgba(14,165,233,.14);padding:14px;transition:box-shadow .4s}
+.chat{position:relative;max-width:840px;margin:42px auto 0;text-align:left;background:rgba(255,255,255,.97);border:1px solid var(--sky5);border-radius:28px;box-shadow:0 0 0 8px rgba(186,230,253,.32),0 26px 60px rgba(14,165,233,.14);padding:14px;transition:box-shadow .4s}
 .chat:focus-within{box-shadow:0 0 0 8px rgba(125,211,252,.42),0 26px 60px rgba(14,165,233,.2)}
 .chat.compact{margin-top:18px}
 .msgs{position:relative;max-height:460px;overflow:auto;padding:6px 6px 10px;display:flex;flex-direction:column;gap:14px;overscroll-behavior:contain}
@@ -149,31 +154,44 @@ html.motion .avatar-wrap[data-h]{transform:scale(.4)}
 
 .hero h1{max-width:1020px;margin:16px auto 0;font-size:clamp(32px,4.3vw,60px)}
 .hero-sub{margin-top:26px;font-size:17px}
-/* Assistant case study, folded under the chat so the chat stays the focus */
-.cs{max-width:780px;margin:22px auto 0;text-align:left;background:rgba(255,255,255,.82);border:1px solid var(--line);border-radius:18px;backdrop-filter:blur(6px)}
-.cs summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:14px 18px;font-weight:600;font-size:15px;color:var(--ink)}
-.cs summary::-webkit-details-marker{display:none}
-.cs-tag{flex:none;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--acc);background:var(--sky5);padding:3px 9px;border-radius:99px}
-.cs-chev{margin-left:auto;color:var(--acc);transition:transform .25s}
-.cs[open] .cs-chev{transform:rotate(180deg)}
-.cs-body{padding:4px 20px 20px;border-top:1px solid var(--line)}
-.cs h3{font-size:12.5px;text-transform:uppercase;letter-spacing:.12em;color:var(--acc);margin:18px 0 6px}
-.cs p,.cs li{font-size:15px;line-height:1.55;color:var(--ink2)}
-.cs p{margin:0}
-.cs-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 26px}
-.cs ul,.cs-flow{margin:0;padding-left:20px}
-.cs li{margin:6px 0}
-.cs li::marker{color:var(--sky2)}
-.cs-flow li b{color:var(--ink)}
-@media (max-width:620px){.cs-grid{grid-template-columns:1fr}.cs summary{font-size:14px;padding:12px 14px}.cs-body{padding:2px 14px 16px}}
+/* "How it works" button in the chat header, and the case study it opens inside the chat */
+.chat-how{margin-left:auto;flex:none;display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 13px 0 9px;border-radius:99px;border:1px solid var(--sky5);background:var(--sky6);color:var(--acc);font-size:13px;font-weight:650;transition:background .25s,border-color .25s,color .25s}
+.chat-how:hover{background:#fff;border-color:var(--sky3)}
+.chat-how.on{padding:0 13px;background:var(--acc);border-color:var(--acc);color:#fff}
+.chat-how-i{display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--acc);color:#fff;font:italic 700 12px/1 var(--serif)}
+.chat-case{animation:inL .45s var(--ease) both}
+.ccs{padding:4px 4px 6px}
+.ccs-tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--acc);background:var(--sky5);padding:3px 9px;border-radius:99px}
+.ccs-title{margin:8px 0 12px;font-size:22px;letter-spacing:-.02em}
+.ccs p{margin:0;font-size:14.5px;line-height:1.5;color:var(--ink2)}
+.ccs small{display:block;font-size:11.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--acc)}
+.ccs-pb{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ccs-pb>div{padding:12px 14px;border-radius:14px;background:var(--sky6);border:1px solid var(--sky5)}
+.ccs-pb small{margin-bottom:4px}
+.ccs-k{margin:18px 0 8px}
+.ccs-flow{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;counter-reset:s}
+.ccs-flow li{position:relative;padding:12px 14px;border-radius:14px;background:#fff;border:1px solid var(--line)}
+.ccs-flow li:not(:last-child)::after{content:"→";position:absolute;right:-10px;top:14px;z-index:1;width:18px;height:18px;display:grid;place-items:center;border-radius:50%;background:#fff;border:1px solid var(--sky5);font-size:11px;color:var(--acc)}
+.ccs-n{display:inline-grid;place-items:center;width:22px;height:22px;margin-right:8px;border-radius:50%;background:var(--acc);color:#fff;font-size:12px;font-weight:700;vertical-align:1px}
+.ccs-flow b{font-size:14.5px}
+.ccs-flow p{margin-top:6px;font-size:13.5px}
+.ccs-chips{display:flex;flex-wrap:wrap;gap:6px}
+.ccs-chips span{padding:6px 12px;border-radius:99px;background:var(--sky6);border:1px solid var(--sky5);font-size:13px;color:var(--ink2)}
+.ccs-p{font-size:14px!important}
+@media (max-width:620px){
+  .ccs-pb,.ccs-flow{grid-template-columns:1fr}
+  .ccs-flow li:not(:last-child)::after{content:"↓";right:auto;left:16px;top:auto;bottom:-10px}
+  .ccs-title{font-size:19px}
+  .chat-how{height:32px;font-size:12.5px}
+}
 .hero h1 .nw{white-space:nowrap}
 /* ---------- Main chat: the centrepiece ---------- */
-@property --ang{syntax:"<angle>";inherits:false;initial-value:0deg}
-.chat.main{max-width:860px;margin-top:26px;padding:16px 18px;border:2px solid transparent;border-radius:30px;
-  background:linear-gradient(rgba(255,255,255,.96),rgba(255,255,255,.96)) padding-box,conic-gradient(from var(--ang),#e0f2fe,#38bdf8,#0369a1,#7dd3fc,#e0f2fe,#0ea5e9,#e0f2fe) border-box;
-  box-shadow:0 0 0 10px rgba(186,230,253,.3),0 32px 80px rgba(14,165,233,.22),0 0 140px rgba(56,189,248,.16);animation:ring 9s linear infinite}
+/* The moving gradient border is a rotating layer behind a white card: rotation runs on the GPU, with no repaint per frame */
+.chat.main{max-width:860px;margin-top:26px;padding:18px 20px;border:0;border-radius:30px;background:none;overflow:hidden;isolation:isolate;
+  box-shadow:0 0 0 10px rgba(186,230,253,.3),0 32px 80px rgba(14,165,233,.22),0 0 140px rgba(56,189,248,.16)}
+.chat.main::before{content:"";position:absolute;z-index:-2;left:50%;top:50%;width:max(200%,140vh);aspect-ratio:1;translate:-50% -50%;background:conic-gradient(#e0f2fe,#38bdf8,#0369a1,#7dd3fc,#e0f2fe,#0ea5e9,#e0f2fe);animation:spin 9s linear infinite}
+.chat.main::after{content:"";position:absolute;z-index:-1;inset:2px;border-radius:28px;background:#fff}
 .chat.main:focus-within{box-shadow:0 0 0 10px rgba(125,211,252,.45),0 32px 80px rgba(14,165,233,.3),0 0 160px rgba(56,189,248,.22)}
-@keyframes ring{to{--ang:360deg}}
 .chat-hd{display:flex;align-items:center;gap:12px;padding:0 6px 12px;margin-bottom:10px;border-bottom:1px solid var(--sky5)}
 .chat-av{position:relative;flex:none;width:42px;height:42px}
 .chat-av img{display:block;width:42px;height:42px;border-radius:50%;object-fit:cover;border:2px solid #fff;box-shadow:0 0 0 2px var(--sky3)}
@@ -230,13 +248,19 @@ html.motion [data-a="clip"]{clip-path:inset(100% 0% 0% 0% round 28px)}
 .feat .txt p{color:var(--mut)}
 .feat .txt .lead{color:var(--ink2)}
 .diff{padding:14px 18px;border-radius:16px;background:var(--sky6,#f0f9ff);border:1px solid var(--sky5);color:var(--ink2)!important;font-size:15px;line-height:1.55}
-.impact{display:flex;align-items:baseline;gap:8px;margin-top:12px;font-size:14.5px;color:var(--mut)}
-.impact b{font-size:20px;font-weight:750;letter-spacing:-.02em;color:var(--ink)}
+.facts{list-style:none;margin:22px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.facts li{padding:14px 14px 12px;border-radius:16px;background:var(--sky6);border:1px solid var(--sky5)}
+.facts b{display:block;font-size:26px;line-height:1.1;font-weight:750;letter-spacing:-.03em;color:var(--acc)}
+.facts span{display:block;margin-top:4px;font-size:13.5px;line-height:1.4;color:var(--mut)}
+@media (max-width:520px){.facts{grid-template-columns:1fr;gap:8px;margin-top:18px}.facts li{display:flex;align-items:center;gap:12px;padding:10px 14px}.facts b{flex:none;width:76px;font-size:22px}.facts span{margin:0}}
+@media (max-width:420px){.chat-how .wide{display:none}}
 .diff b{display:block;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--acc);margin-bottom:4px}
 .feat .vis{position:relative;overflow:hidden;display:grid;place-items:center;min-height:420px;padding:36px;background:radial-gradient(circle at 50% 45%,#fff 0,var(--sky5) 46%,var(--sky4) 100%)}
 .ring{position:absolute;left:50%;top:50%;border-radius:50%;border:1px dashed rgba(14,165,233,.4);translate:-50% -50%}
 .r1{width:340px;height:340px;animation:spin 40s linear infinite}
 .r2{width:470px;height:470px;border-style:solid;border-color:rgba(14,165,233,.16);animation:spin 60s linear infinite reverse}
+html.motion [data-float]{animation:float 2.6s ease-in-out infinite alternate}
+@keyframes float{to{transform:translateY(-14px)}}
 .phone{position:relative;width:220px;border-radius:32px;border:8px solid var(--ink);overflow:hidden;background:#000;box-shadow:0 32px 64px rgba(11,37,64,.3)}
 .phone video,.phone img{display:block;width:100%;aspect-ratio:3/5;object-fit:cover;object-position:top}
 /* never show the browser's own play button over the autoplaying demos */
@@ -296,9 +320,9 @@ html.motion .tl-line i{transform:scaleY(0)}
 .contact-sec .band{margin-bottom:0}
 .stage{position:relative;padding:104px 0 112px;color:#fff}
 .stage-bg{position:absolute;inset:0;overflow:hidden;background:linear-gradient(160deg,#0284c7 0%,var(--acc) 55%,var(--deep) 100%)}
-.stage-bg .cl{opacity:.3;filter:blur(80px)}
-.stage-bg .c1{background:var(--sky);left:-140px;top:-120px}
-.stage-bg .c2{background:var(--sky);right:-160px;top:auto;bottom:-220px}
+.stage-bg .cl{opacity:.3;animation:none}
+.stage-bg .c1{--c:var(--sky);left:-220px;top:-200px}
+.stage-bg .c2{--c:var(--sky);right:-240px;top:auto;bottom:-300px}
 .stage .wrap{position:relative}
 .stage .head p{color:rgba(255,255,255,.85)}
 .giant{font-size:clamp(68px,12.5vw,176px)!important;line-height:.98!important;letter-spacing:-.055em!important;color:#fff;margin-bottom:20px!important}
@@ -306,7 +330,7 @@ html.motion .tl-line i{transform:scaleY(0)}
 .contact a,.contact div{position:relative;overflow:hidden;display:block;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:22px}
 .contact small{display:block;margin-bottom:6px;color:var(--mut)}
 .contact b{font-size:16.5px;word-break:break-word}
-.stage .contact a{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.24);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);padding:26px;color:#fff;transition:background .3s,border-color .3s,box-shadow .3s}
+.stage .contact a{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.24);padding:26px;color:#fff;transition:background .3s,border-color .3s,box-shadow .3s}
 .stage .contact a:hover{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.55);box-shadow:0 22px 44px rgba(12,74,110,.35)}
 .stage .contact small{color:rgba(255,255,255,.75);font-size:12.5px;letter-spacing:.1em;text-transform:uppercase}
 .go{position:absolute;right:20px;top:18px;font-size:20px;transition:transform .45s var(--ease)}
@@ -381,7 +405,8 @@ html.motion .tl-line i{transform:scaleY(0)}
   .feat .vis{min-height:340px}
   .stats{gap:12px}.stat{padding:18px}
   .msgs{max-height:62vh}
-  .chat.main{padding:14px;border-radius:26px}
+  .chat.main{padding:15px;border-radius:26px}
+  .chat.main::after{border-radius:24px}
   .chat-kbd,.chips-k,.chat-src{display:none}
   .chip{text-align:left}
   .chat.main .inrow input{font-size:16.5px}

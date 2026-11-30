@@ -30,7 +30,8 @@ export default function Motion() {
 
     // ---------- Smooth scroll for mouse and trackpad, kept in step with ScrollTrigger.
     // Touch screens keep native scrolling: it already has momentum, and a scroll library there only gets in the way.
-    const lenis = fine ? new Lenis({ duration: 1.15, easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)) }) : null;
+    // lerp (not a fixed duration) follows each trackpad flick continuously instead of restarting an ease per event
+    const lenis = fine ? new Lenis({ lerp: 0.12, wheelMultiplier: 1 }) : null;
     const tick = (t: number) => lenis?.raf(t * 1000);
     if (lenis) {
       win.__lenis = lenis;
@@ -111,7 +112,16 @@ export default function Motion() {
         if (sec) ScrollTrigger.create({ trigger: sec, start: "top 45%", end: "bottom 45%", onToggle: (s) => { if (s.isActive) moveInd(l.dataset.sec!); } });
       }
       on(window, "resize", () => { if (current) moveInd(current); });
+    });
 
+    // Looping hero animations pause once the hero has scrolled away
+    const heroEl = document.querySelector(".hero");
+    const heroIO = heroEl ? new IntersectionObserver(([e]) => root.classList.toggle("hero-off", !e.isIntersecting)) : null;
+    if (heroEl && heroIO) { heroIO.observe(heroEl); cleanups.push(() => { heroIO.disconnect(); root.classList.remove("hero-off"); }); }
+
+    // ---------- Everything below the first fold is wired up once the first fold has settled,
+    // so the opening animation gets the main thread to itself
+    const below = () => ctx.add(() => {
       // ---------- Scroll reveals
       for (const el of all("[data-a='words']"))
         gsap.to(all(".wi", el), { y: 0, yPercent: 0, rotate: 0, duration: 1.15, stagger: 0.05, ease: "power4.out", scrollTrigger: { trigger: el, start: "top 88%" } });
@@ -144,12 +154,15 @@ export default function Motion() {
       // Timeline line draws itself as you read down
       const tl = document.querySelector("[data-tl]");
       if (tl) gsap.to(".tl-line i", { scaleY: 1, ease: "none", scrollTrigger: { trigger: tl, start: "top 75%", end: "bottom 55%", scrub: 0.5 } });
-      // Contact panel opens out from a rounded card to full width
+      // Contact panel opens out from a rounded card to full width (once, rather than repainting on every scroll frame)
       for (const el of all("[data-expand]"))
-        gsap.fromTo(el, { clipPath: "inset(0% 4% 0% 4% round 48px)" }, { clipPath: "inset(0% 0% 0% 0% round 0px)", ease: "none", scrollTrigger: { trigger: el, start: "top 95%", end: "top 30%", scrub: 0.5 } });
-      // Gentle float on the live-app phone
-      for (const el of all("[data-float]")) gsap.to(el, { y: -14, duration: 2.6, ease: "sine.inOut", yoyo: true, repeat: -1 });
+        gsap.fromTo(el, { clipPath: "inset(0% 4% 0% 4% round 48px)" }, { clipPath: "inset(0% 0% 0% 0% round 0px)", duration: 1.1, ease: "power3.inOut", scrollTrigger: { trigger: el, start: "top 80%" } });
+      ScrollTrigger.refresh();
     });
+    let idle = 0;
+    const ric = (window as Window & { requestIdleCallback?: (f: () => void, o?: { timeout: number }) => number }).requestIdleCallback;
+    const later = window.setTimeout(() => { if (ric) idle = ric(below, { timeout: 700 }); else below(); }, 250);
+    cleanups.push(() => { clearTimeout(later); if (idle) (window as Window & { cancelIdleCallback?: (n: number) => void }).cancelIdleCallback?.(idle); });
 
     // ---------- Pointer effects (mouse and trackpad only)
     if (fine) {
@@ -157,11 +170,12 @@ export default function Motion() {
       const hero = document.querySelector<HTMLElement>(".hero");
       if (hero) {
         const clouds = all(".cl", hero).map((c, i) => ({ x: gsap.quickTo(c, "x", { duration: 1.4, ease: "power3" }), y: gsap.quickTo(c, "y", { duration: 1.4, ease: "power3" }), d: 24 + i * 18 }));
+        const spot = hero.querySelector(".spot");
+        const sx = spot ? gsap.quickTo(spot, "x", { duration: 0.6, ease: "power3" }) : null, sy = spot ? gsap.quickTo(spot, "y", { duration: 0.6, ease: "power3" }) : null;
         on(hero, "pointermove", (e: PointerEvent) => {
           const r = hero.getBoundingClientRect(), nx = (e.clientX - r.left) / r.width - 0.5, ny = (e.clientY - r.top) / r.height - 0.5;
           clouds.forEach((c) => { c.x(-nx * c.d); c.y(-ny * c.d); });
-          hero.style.setProperty("--mx", `${e.clientX - r.left}px`);
-          hero.style.setProperty("--my", `${e.clientY - r.top}px`);
+          sx?.(e.clientX - r.left - r.width * 0.5); sy?.(e.clientY - r.top - r.height * 0.28);
         });
       }
       // Magnetic buttons: lean towards the pointer, spring back when it leaves

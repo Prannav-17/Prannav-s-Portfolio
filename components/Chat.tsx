@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 type Card = { title: string; desc: string; href: string; external?: boolean; tag: string };
 type Msg = { role: "u" | "a"; text: string; cards?: Card[] };
@@ -38,13 +38,23 @@ function useTypedHint(on: boolean) {
   return text;
 }
 
-export default function Chat({ project, compact = false, placeholder, starters: custom }: { project?: string; compact?: boolean; placeholder?: string; starters?: string[] }) {
+export default function Chat({ project, compact = false, placeholder, starters: custom, about }: { project?: string; compact?: boolean; placeholder?: string; starters?: string[]; about?: ReactNode }) {
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [q, setQ] = useState("");
   const [busy, setBusy] = useState(false);
   const box = useRef<HTMLDivElement>(null);
+  const root = useRef<HTMLDivElement>(null);
   const [focus, setFocus] = useState(false);
-  const hint = useTypedHint(!compact && !focus && !q);
+  const [how, setHow] = useState(false);
+  // The typed hint only runs while the chat is on screen, so it costs nothing once you scroll past
+  const [onScreen, setOnScreen] = useState(true);
+  useEffect(() => {
+    const el = root.current; if (!el) return;
+    const io = new IntersectionObserver(([e]) => setOnScreen(e.isIntersecting));
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  const hint = useTypedHint(!compact && !focus && !q && onScreen);
   // A new answer opens at its first line, not its last, so long answers read top-down (matters most on phones)
   useEffect(() => {
     const b = box.current; if (!b) return;
@@ -65,7 +75,7 @@ export default function Chat({ project, compact = false, placeholder, starters: 
 
   async function ask(text: string) {
     const t = text.trim(); if (!t || busy) return;
-    setQ(""); setMsgs((m) => [...m, { role: "u", text: t }]); setBusy(true);
+    setHow(false); setQ(""); setMsgs((m) => [...m, { role: "u", text: t }]); setBusy(true);
     try {
       const r = await fetch("/api/ask", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ q: t, project }) });
       const j = await r.json();
@@ -77,15 +87,22 @@ export default function Chat({ project, compact = false, placeholder, starters: 
 
   const starters = custom ?? STARTERS;
   return (
-    <div className={`chat${compact ? " compact" : " main"}`} id={compact ? undefined : "chat"}>
+    <div ref={root} className={`chat${compact ? " compact" : " main"}`} id={compact ? undefined : "chat"}>
       {!compact && (
         <div className="chat-hd">
           <span className="chat-av"><img src="/prannav-sm.webp" alt="" width={64} height={64} /></span>
           <div className="chat-id"><b>Prannav&apos;s assistant</b><small><span className="pulse" />Online<span className="chat-src">· answers from his CV and projects</span></small></div>
-          <span className="chat-kbd" aria-hidden="true">Enter ↵</span>
+          {about && (
+            <button type="button" className={`chat-how${how ? " on" : ""}`} onClick={() => setHow((v) => !v)} aria-expanded={how} aria-controls="chat-case">
+              {how ? <>Back<span className="wide">&nbsp;to chat</span> <span aria-hidden="true">✕</span></> : <><span className="chat-how-i" aria-hidden="true">i</span>How it works</>}
+            </button>
+          )}
         </div>
       )}
-      {msgs.length > 0 && (
+      {how && about && (
+        <div className="msgs chat-case" id="chat-case" data-lenis-prevent>{about}</div>
+      )}
+      {!how && msgs.length > 0 && (
         <div className="msgs" ref={box} aria-live="polite" data-lenis-prevent>
           {msgs.map((m, i) => (
             <div key={i} className={`msg ${m.role}`}>
@@ -111,7 +128,7 @@ export default function Chat({ project, compact = false, placeholder, starters: 
           placeholder={compact ? placeholder ?? "Ask anything about Prannav" : focus ? "Ask anything about Prannav" : hint} />
         <button className={`send${busy ? " go" : ""}`} disabled={busy || !q.trim()} aria-label="Send"><span>→</span></button>
       </form>
-      {msgs.length === 0 && (
+      {msgs.length === 0 && !how && (
         <div className="chips">
           {!compact && <span className="chips-k">Popular</span>}
           {starters.map((s) => <button key={s} className="chip" onClick={() => ask(s)}>{s}<span className="chip-go" aria-hidden="true">↗</span></button>)}

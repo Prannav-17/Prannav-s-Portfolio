@@ -1,5 +1,6 @@
 import Header from "@/components/Header";
 import Chat from "@/components/Chat";
+import ChatCaseStudy from "@/components/ChatCaseStudy";
 import WorkCard from "@/components/WorkCard";
 import AutoVideo from "@/components/AutoVideo";
 import { Words } from "@/components/Split";
@@ -63,35 +64,8 @@ export default function Home() {
               <span className="nw"><em className="hl"><Words text="ships" /></em><Words text=":" /></span>{" "}
               <Words text="one live app and four product prototypes, built end to end" />
             </h1>
-            <div data-h><Chat /></div>
+            <div data-h><Chat about={<ChatCaseStudy entries={KB_COUNT} />} /></div>
             <p className="sub hero-sub" data-h>This site is run by an assistant. Ask it anything about what Prannav has built, how he works and where he&apos;d fit, and it will show you the work</p>
-            <details className="cs" id="how-it-works" data-h>
-              <summary><span className="cs-tag">Case study</span>Why this site is an assistant, and how it works<span className="cs-chev" aria-hidden="true">↓</span></summary>
-              <div className="cs-body">
-                <div className="cs-grid">
-                  <div><h3>The problem</h3><p>Someone looking at a portfolio usually has a few minutes and one or two questions: does he fit this role, what has he built, how do I reach him. A normal portfolio makes everyone scroll through everything to find those answers</p></div>
-                  <div><h3>The bet</h3><p>Let people ask. The answer comes in a sentence or two, with the relevant work linked underneath, so each visitor spends time only on what they came for. The rest of the site is still there for anyone who wants to browse</p></div>
-                </div>
-                <h3>How it answers</h3>
-                <ol className="cs-flow">
-                  <li><b>Knowledge base first.</b> {KB_COUNT} answers written by hand from his CV and projects, each with several ways of asking. A keyword search finds the closest one and checks it covers the whole question, so one shared word can&apos;t pull in an unrelated answer. These replies are instant and say exactly what was written</li>
-                  <li><b>A language model only for the rest.</b> If no answer fits well, an open model writes a short reply using only the closest entries. If the site doesn&apos;t cover the question, it says so and gives his email instead of guessing</li>
-                  <li><b>The work, not just words.</b> Answers about a product come with a card that opens it, so a question leads straight to the evidence</li>
-                </ol>
-                <div className="cs-grid">
-                  <div><h3>Judgment calls</h3><ul>
-                    <li>Accuracy over fluency: the model is a fallback, never the first answer</li>
-                    <li>Some topics are off limits: salary, references and other people</li>
-                    <li>Free to run: per-visitor rate limits, a daily cap on model calls and caching of repeat questions</li>
-                    <li>Private by default: questions are logged with no name, IP or device, and emails or phone numbers are removed</li>
-                  </ul></div>
-                  <div><h3>How it gets better</h3><ul>
-                    <li>The anonymous log shows which questions got a weak match or no answer, and those become new entries or new ways of asking</li>
-                    <li>What he watches: the share of questions answered from the knowledge base, how often it has to say &ldquo;not on this site&rdquo;, and how often an answer leads to a project or to contacting him</li>
-                  </ul></div>
-                </div>
-              </div>
-            </details>
           </div>
         </section>
 
@@ -107,9 +81,11 @@ export default function Home() {
                 <span className="tag live"><span className="pulse" />Live app</span>
                 <h2 style={{ marginTop: 10 }}>{feat.name}</h2>
                 <p className="lead">{feat.tagline}</p>
-                <p>{feat.problem}</p>
-                {feat.different && <p className="diff"><b>Why it&apos;s different</b>{feat.different}</p>}
-                {feat.impact && <p className="impact"><b>~3 min</b>average group decision in live testing</p>}
+                <ul className="facts">
+                  <li><b>~3 min</b><span>to a group decision in live testing</span></li>
+                  <li><b>0</b><span>sign-ups or downloads</span></li>
+                  <li><b>32</b><span>languages, on Indian streaming services</span></li>
+                </ul>
                 <div className="row">
                   <a className="btn acc" href={feat.href} target="_blank" rel="noreferrer" data-magnetic>Try the live app ↗</a>
                   <a className="btn" href={`/works/${feat.slug}`} target="_blank" rel="noreferrer">How it works</a>
