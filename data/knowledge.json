@@ -5,7 +5,8 @@
   "compensation, salary expectations or references",
   "any Flipkart, ZoomInfo or Freshworks detail beyond what is written in these entries",
   "personal details about people other than Prannav",
-  "user counts for Let's Match (none are published); the ~3 minute average decision time from live testing can be shared"
+  "user counts for Let's Match (none are published); the ~3 minute average decision time from live testing can be shared",
+  "user counts for Lumen (none are published; it is in Prannav's own daily use)"
  ],
  "fallback": "I don't have that in what's on this site. You can reach Prannav at prannavb27@iimklive.com or 99400 33571.",
  "entries": [
@@ -344,7 +345,7 @@
     "What kind of products has Prannav built himself?",
     "Show me what he has built"
    ],
-   "answer": "Prannav builds products himself. Let's Match is a live app, tested with friend groups, where groups decide what to watch in about 3 minutes on average. Alongside it are four enterprise product prototypes: Performance (marketing), Helix (customer operations), Revora (billing and revenue operations) and PeopleOS (HR). The prototypes show how he thinks through a problem end to end; they are not live products, and the company shown in some of them is fictional.",
+   "answer": "Prannav builds products himself. He has two live apps. Let's Match, tested with friend groups, helps a group decide what to watch in about 3 minutes on average. Lumen, which he uses every day, turns a day of weighted habits into one score out of 100. Alongside them are four enterprise product prototypes: Performance (marketing), Helix (customer operations), Revora (billing and revenue operations) and PeopleOS (HR). The prototypes show how he thinks through a problem end to end; they are not live products, and the company shown in some of them is fictional.",
    "source": "Projects section",
    "visibility": "public"
   },
@@ -355,12 +356,7 @@
     "What is Let's Match?",
     "What does Let's Match do?",
     "How does Let's Match work?",
-    "Tell me about Let's Match",
-    "Has Prannav shipped anything live?",
-    "Has he built anything people actually use?",
-    "What live product has he built?",
-    "Show me an app he built that people can use today",
-    "Is there a live product I can try?"
+    "Tell me about Let's Match"
    ],
    "answer": "Let's Match (lets-match.com) is a live web app that helps a group, or a couple, decide what to watch. The host creates a session and shares a QR code, link or code. Each person picks up to two vibes in under 90 seconds, then swipes 10 titles filtered to their streaming services and languages. The app shows the group's top 3, ranked by how many people liked each, and offers 10 more titles if nobody agrees. It needs no sign-up or download, works remotely, and has separate Friends and Couples pages.",
    "source": "lets-match.com; Prannav",
@@ -419,6 +415,73 @@
    ],
    "answer": "Let's Match is live on its own domain and in testing with friend groups, who send regular feedback. In those live tests, a group decided what to watch in about 3 minutes on average, much faster than before they used the app. User counts aren't published. It is built on Next.js with Claude Code. Title data comes from TMDB, where-to-watch data from JustWatch, and streaming availability from the Streaming Availability API by Movie of the Night.",
    "source": "Prannav; lets-match.com",
+   "visibility": "public"
+  },
+  {
+   "id": "projects-live",
+   "category": "project",
+   "questions": [
+    "Has Prannav shipped anything live?",
+    "Has he built anything people actually use?",
+    "What live product has he built?",
+    "Show me an app he built that people can use today",
+    "Is there a live product I can try?",
+    "What live apps has he built?",
+    "Which of his products are live?"
+   ],
+   "answer": "Two. Let's Match (lets-match.com) helps a group or a couple decide what to watch in about 3 minutes, and is in testing with friend groups. Lumen (lumenhabits.vercel.app) is a habit tracker that turns a day of weighted habits into one score out of 100, and Prannav uses it every day.",
+   "source": "lets-match.com; lumenhabits.vercel.app; Prannav",
+   "visibility": "public"
+  },
+  {
+   "id": "project-lumen",
+   "category": "project",
+   "questions": [
+    "What is Lumen?",
+    "What does Lumen do?",
+    "How does Lumen work?",
+    "Tell me about Lumen",
+    "Tell me about his habit tracker"
+   ],
+   "answer": "Lumen (lumenhabits.vercel.app) is a live habit tracker. After signing in with Google, each person picks up to 12 habits and gives them weights that add up to 100. One tap logs a habit, and a liquid orb fills with the day's score, with a reward at 50 (the streak is saved) and confetti at 100. Missed days can be logged up to 7 days back. Stats cover the week, month and last 5 months: streaks, how often each habit gets done, the best weekday, and the habit that lifts the day most. It installs to the Home Screen and has Light and Dark themes.",
+   "source": "lumenhabits.vercel.app; Prannav",
+   "visibility": "public"
+  },
+  {
+   "id": "project-lumen-why",
+   "category": "project",
+   "questions": [
+    "Why did he build Lumen?",
+    "What problem does Lumen solve?",
+    "Why weights instead of ticks?"
+   ],
+   "answer": "Most habit trackers only count ticks, so a day with just the easy habits done looks as good as a day with the hard ones done, and one slip resets the streak. Lumen grew out of Prannav's own weighted habit spreadsheet: each habit is worth points by how much it matters, so every day gets one honest score, and a partly done day still keeps the streak at 50 or more.",
+   "source": "Prannav",
+   "visibility": "public"
+  },
+  {
+   "id": "project-lumen-different",
+   "category": "project",
+   "questions": [
+    "How is Lumen different from other habit trackers?",
+    "What makes Lumen different?"
+   ],
+   "answer": "Habits are weighted, not just counted, so the score reflects what matters to that person. A day counts toward the streak at a score of 50 or more, so a partly done day isn't a failure. Changes to weights apply from the next day, so past scores never change. There are no emails or notifications.",
+   "source": "lumenhabits.vercel.app; Prannav",
+   "visibility": "public"
+  },
+  {
+   "id": "project-lumen-status",
+   "category": "project",
+   "questions": [
+    "Is Lumen live?",
+    "Does Lumen have users?",
+    "How was Lumen built?",
+    "What stack is Lumen built on?",
+    "How many people use Lumen?"
+   ],
+   "answer": "Lumen is live at lumenhabits.vercel.app and in Prannav's own daily use. He hasn't published user numbers. It is built with Claude Code in React and TypeScript, with Supabase for Google sign-in and the database (each person can only see their own data, and scores are calculated in the database), and hosted on Vercel. An automated click-through test suite runs before every release.",
+   "source": "Prannav",
    "visibility": "public"
   },
   {
@@ -487,7 +550,7 @@
     "Are the prototypes live?",
     "Is Meridian Capital Finance a real company?"
    ],
-   "answer": "No. The four enterprise products are clickable prototypes with sample data, and Meridian Capital Finance is a fictional company used in two of them. Let's Match is the only live product.",
+   "answer": "No. The four enterprise products are clickable prototypes with sample data, and Meridian Capital Finance is a fictional company used in two of them. Let's Match and Lumen are the live products.",
    "source": "Projects",
    "visibility": "public"
   },
@@ -498,7 +561,7 @@
     "How does Prannav build these products?",
     "How were the prototypes built?"
    ],
-   "answer": "The products are built with Claude Code, from a written thesis for each one, then tested by clicking through every screen and action. Let's Match is built on Next.js.",
+   "answer": "The products are built with Claude Code, from a written thesis for each one, then tested by clicking through every screen and action. Let's Match is built on Next.js. Lumen is built with React and TypeScript, with Supabase for sign-in and the database, hosted on Vercel.",
    "source": "Prannav",
    "visibility": "public"
   },
@@ -550,7 +613,7 @@
     "Why is he a good product manager?",
     "What makes him different?"
    ],
-   "answer": "Prannav brings three things together. He spent 2+ years in front of B2B SaaS customers at Freshworks and ZoomInfo, turning what customers asked for into product inputs. At Flipkart he took Trust Shield from 0 to 1 (a 5% A/B-tested uplift in product-page-to-cart conversion) and owned the P&L of a 25 Mn+ member loyalty base. And he builds products himself: Let's Match is live with real users, alongside four enterprise prototypes. He has an MBA from IIM Kozhikode.",
+   "answer": "Prannav brings three things together. He spent 2+ years in front of B2B SaaS customers at Freshworks and ZoomInfo, turning what customers asked for into product inputs. At Flipkart he took Trust Shield from 0 to 1 (a 5% A/B-tested uplift in product-page-to-cart conversion) and owned the P&L of a 25 Mn+ member loyalty base. And he builds products himself: Let's Match is live with real users, Lumen is live and in his own daily use, and alongside them are four enterprise prototypes. He has an MBA from IIM Kozhikode.",
    "source": "Resume; About page; Projects",
    "visibility": "public"
   },

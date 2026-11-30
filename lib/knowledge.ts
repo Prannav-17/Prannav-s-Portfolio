@@ -51,6 +51,7 @@ export type Card = { title: string; desc: string; href: string; external?: boole
 
 const proj: Record<string, Card> = {
   "lets-match": { title: "Let's Match", desc: "Live app: decide what to watch as a group", href: "/works/lets-match", tag: "Live app" },
+  lumen: { title: "Lumen", desc: "Live app: one score a day for weighted habits", href: "/works/lumen", tag: "Live app" },
   "performance-ai": { title: "Performance", desc: "Lending marketing, measured on disbursals", href: "/works/performance-ai", tag: "Prototype" },
   "helix-ai": { title: "Helix", desc: "Customer operations", href: "/works/helix-ai", tag: "Prototype" },
   "revora-ai": { title: "Revora", desc: "Billing and revenue operations", href: "/works/revora-ai", tag: "Prototype" },
@@ -61,12 +62,14 @@ const proj: Record<string, Card> = {
 for (const c of Object.values(proj)) c.external = true;
 
 const cardMap: Record<string, string[]> = {
-  "projects-overview": ["lets-match", "performance-ai", "helix-ai", "revora-ai", "peopleos"],
+  "projects-overview": ["lets-match", "lumen", "performance-ai", "helix-ai", "revora-ai", "peopleos"],
+  "projects-live": ["lets-match", "lumen"],
+  "project-lumen": ["lumen"], "project-lumen-why": ["lumen"], "project-lumen-different": ["lumen"], "project-lumen-status": ["lumen"],
   "project-letsmatch": ["lets-match"], "project-letsmatch-why": ["lets-match"], "project-letsmatch-status": ["lets-match"], "project-letsmatch-different": ["lets-match"], "project-letsmatch-feedback": ["lets-match"],
   "project-performance-ai": ["performance-ai"], "project-helix": ["helix-ai"], "project-revora": ["revora-ai"],
   "project-peopleos": ["peopleos"],
   "project-helix-evidence": ["helix-ai"], "project-revora-evidence": ["revora-ai"], "project-performance-evidence": ["performance-ai"], "project-peopleos-evidence": ["peopleos"],
-  "project-fictional": ["lets-match"], "project-how-built": ["lets-match"],
+  "project-fictional": ["lets-match", "lumen"], "project-how-built": ["lets-match", "lumen"],
   cv: ["cv", "cv-pdf"], "experience-years": ["cv"],
 };
 

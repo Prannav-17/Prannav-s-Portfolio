@@ -172,13 +172,15 @@ for (const [name, opts] of Object.entries(profiles)) {
     if (sc < 0.9) throw new Error(`badge scale ${sc}`);
     await page.mouse.move(5, 5); 
   });
-  await step("featured: 'Try the live app' points to lets-match.com", async () => {
-    const h = await page.locator(".feat a.btn.acc").getAttribute("href"); if (!h.includes("lets-match.com")) throw new Error(h);
-  });
-  await step("featured: 'How it works' opens the Let's Match page", async () => {
-    const [pop] = await Promise.all([ctx.waitForEvent("page"), tap(page.locator(".feat a.btn:not(.acc)"))]);
-    await pop.waitForLoadState("networkidle"); if (!pop.url().endsWith("/works/lets-match")) throw new Error(pop.url()); await pop.close();
-  });
+  for (const [i, name, site, slug] of [[0, "Let's Match", "lets-match.com", "lets-match"], [1, "Lumen", "lumenhabits.vercel.app", "lumen"]]) {
+    await step(`featured: '${name}' Try the live app points to ${site}`, async () => {
+      const h = await page.locator(".feat").nth(i).locator("a.btn.acc").getAttribute("href"); if (!h.includes(site)) throw new Error(h);
+    });
+    await step(`featured: '${name}' How it works opens its page`, async () => {
+      const [pop] = await Promise.all([ctx.waitForEvent("page"), tap(page.locator(".feat").nth(i).locator("a.btn:not(.acc)"))]);
+      await pop.waitForLoadState("networkidle"); if (!pop.url().endsWith(`/works/${slug}`)) throw new Error(pop.url()); await pop.close();
+    });
+  }
   const cards = await page.locator(".grid a.work").evaluateAll((a) => a.map((x) => x.getAttribute("href")));
   await step("four prototype cards", async () => { if (cards.length !== 4) throw new Error(cards.length); });
   await step("each prototype card shows its designed cover", async () => {
@@ -193,10 +195,10 @@ for (const [name, opts] of Object.entries(profiles)) {
     await card.locator(".m.live").waitFor({ timeout: 10000 });
     if (!mobile) { await page.mouse.move(5, 5); await page.waitForTimeout(600); if (await card.locator(".m.live").count()) throw new Error("cover did not come back after the pointer left"); }
   });
-  for (const h of ["/works/lets-match", ...cards]) {
+  for (const h of ["/works/lets-match", "/works/lumen", ...cards]) {
     await step(`work page ${h}: buttons, chat, links, scroll`, async () => {
       let w;
-      if (h === "/works/lets-match") { w = await ctx.newPage(); await w.goto(BASE + h, { waitUntil: "networkidle" }); }
+      if (h === "/works/lets-match" || h === "/works/lumen") { w = await ctx.newPage(); await w.goto(BASE + h, { waitUntil: "networkidle" }); }
       else { await home(); [w] = await Promise.all([ctx.waitForEvent("page"), tap(page.locator(`.grid a.work[href='${h}']`))]); await w.waitForLoadState("networkidle"); }
       await noOverflow(w, h);
       const open = await w.locator("a.btn.acc").getAttribute("href");
@@ -248,14 +250,14 @@ for (const [name, opts] of Object.entries(profiles)) {
 }
 // ---- Phones that block video autoplay (iPhone Low Power Mode, data savers)
 console.log("\n=== phone with autoplay blocked ===");
-for (const [label, blocked] of [["Let's Match demo plays on a phone", false], ["Let's Match demo still animates when autoplay is blocked", true]]) {
+for (const [label, blocked, nth] of [["Let's Match demo plays on a phone", false, 0], ["Let's Match demo still animates when autoplay is blocked", true, 0], ["Lumen demo plays on a phone", false, 1], ["Lumen demo still animates when autoplay is blocked", true, 1]]) {
   const ctx = await browser.newContext(devices["iPhone 13"]);
   if (blocked) await ctx.addInitScript(() => { HTMLMediaElement.prototype.play = function () { return Promise.reject(new DOMException("blocked", "NotAllowedError")); }; });
   const p = await ctx.newPage();
   try {
     await p.goto(BASE, { waitUntil: "networkidle" }); await p.waitForTimeout(3500);
-    await p.locator(".feat .phone").evaluate((e) => e.scrollIntoView({ block: "center" })); await p.waitForTimeout(3800);
-    const r = await p.locator(".feat .phone").evaluate((ph) => { const v = ph.querySelector("video"), i = ph.querySelector("img"); return v ? { v: !v.paused && v.currentTime > 0.5 } : { i: !!(i && i.complete && i.naturalWidth > 0) }; });
+    await p.locator(".feat .phone").nth(nth).evaluate((e) => e.scrollIntoView({ block: "center" })); await p.waitForTimeout(3800);
+    const r = await p.locator(".feat .phone").nth(nth).evaluate((ph) => { const v = ph.querySelector("video"), i = ph.querySelector("img"); return v ? { v: !v.paused && v.currentTime > 0.5 } : { i: !!(i && i.complete && i.naturalWidth > 0) }; });
     if (blocked ? !r.i : !r.v) throw new Error(JSON.stringify(r));
     passN++; console.log("  ✓", label);
   } catch (e) { fails.push(`[phone] ${label}: ${e.message}`); console.log("  ✗", label, "-", e.message); }

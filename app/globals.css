@@ -255,6 +255,8 @@ html.motion [data-a="clip"]{clip-path:inset(100% 0% 0% 0% round 28px)}
 @media (max-width:520px){.facts{grid-template-columns:1fr;gap:8px;margin-top:18px}.facts li{display:flex;align-items:center;gap:12px;padding:10px 14px}.facts b{flex:none;width:76px;font-size:22px}.facts span{margin:0}}
 @media (max-width:420px){.chat-how .wide{display:none}}
 .diff b{display:block;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--acc);margin-bottom:4px}
+/* Second live app: phone on the left (desktop only; stacked layouts keep text first) */
+.feat.flip{grid-template-columns:.9fr 1.1fr}.feat.flip .vis{order:-1}
 .feat .vis{position:relative;overflow:hidden;display:grid;place-items:center;min-height:420px;padding:36px;background:radial-gradient(circle at 50% 45%,#fff 0,var(--sky5) 46%,var(--sky4) 100%)}
 .ring{position:absolute;left:50%;top:50%;border-radius:50%;border:1px dashed rgba(14,165,233,.4);translate:-50% -50%}
 .r1{width:340px;height:340px;animation:spin 40s linear infinite}
@@ -374,6 +376,7 @@ html.motion .tl-line i{transform:scaleY(0)}
 /* ---------- Responsive ---------- */
 @media (max-width:960px){
   .grid{grid-template-columns:1fr 1fr}.feat,.about,.cvg,.cols,.who{grid-template-columns:1fr}
+  .feat.flip{grid-template-columns:1fr}.feat.flip .vis{order:0}
   .stats{grid-template-columns:1fr 1fr}.contact{grid-template-columns:1fr}.about .photo{max-width:260px}
   .feat .vis{min-height:380px}
 }

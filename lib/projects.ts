@@ -12,6 +12,9 @@ export type Project = {
   users?: { user: string; buyer: string; when: string };
   data?: string[]; controls?: string[]; metrics?: string[]; validate?: string[];
   media: string; shot: string; cover?: string; href: string; external?: boolean; portrait?: boolean;
+  // Live apps: the three stat tiles on the home page, the phone poster, and an animated image for
+  // phones that block video autoplay
+  facts?: { b: string; t: string }[]; poster?: string; fallback?: string;
 };
 
 export const projects: Project[] = [
@@ -35,6 +38,34 @@ export const projects: Project[] = [
     ],
     note: "Live and in testing with friend groups, who send regular feedback. Built on Next.js with Claude Code. Title data from TMDB, where-to-watch from JustWatch, availability from the Streaming Availability API by Movie of the Night",
     media: "/media/lets-match.mp4", shot: "/shots/lets-match.jpg", href: "https://lets-match.com/", external: true, portrait: true,
+    facts: [
+      { b: "~3 min", t: "to a group decision in live testing" },
+      { b: "0", t: "sign-ups or downloads" },
+      { b: "32", t: "languages, on Indian streaming services" },
+    ],
+    poster: "/media/lets-match-poster.webp", fallback: "/media/lets-match-anim.webp",
+  },
+  {
+    slug: "lumen", name: "Lumen", kind: "Live app", domain: "Consumer · Health and habits",
+    tagline: "Turns a day of habits into one score out of 100, weighted by what matters",
+    problem: "Most habit trackers only count ticks, so a day with just the easy habits done looks as good as a day with the hard ones done, and one slip resets the streak",
+    solution: "Each person weights their habits so they add up to 100. Ticking a habit adds its points, so every day gets one honest score, and a day keeps the streak at 50 or more",
+    points: [
+      "Sign in with Google, pick up to 12 habits and set what each is worth. The weights always add up to 100",
+      "One tap logs a habit. A liquid orb fills with the day's score, with a reward at 50 (streak saved) and confetti at 100",
+      "Missed a day? It can be logged up to 7 days back",
+      "Stats for the week, the month and the last 5 months: streaks, how often each habit gets done, the best weekday, and the habit that lifts the day most",
+      "Installs to the Home Screen like an app, with Light and Dark themes. No emails or notifications",
+    ],
+    different: "Habits are weighted, not just counted, so the score reflects what matters to that person. A partly done day still keeps the streak at 50 or more, and changes to weights apply from the next day, so past scores never change",
+    note: "Live, and in Prannav's own daily use. Built with Claude Code in React and TypeScript, with Supabase for Google sign-in and the database (each person can only see their own data, and scores are calculated in the database), and hosted on Vercel. An automated click-through test suite runs before every release",
+    media: "/media/lumen.mp4", shot: "/media/lumen-poster.webp", href: "https://lumenhabits.vercel.app/", external: true, portrait: true,
+    facts: [
+      { b: "100", t: "points a day, split across habits by what matters most" },
+      { b: "50+", t: "keeps the streak, so a partly done day still counts" },
+      { b: "7", t: "days back to log a missed day" },
+    ],
+    poster: "/media/lumen-poster.webp", fallback: "/media/lumen-anim.webp",
   },
   {
     slug: "helix-ai", name: "Helix", kind: "Prototype", domain: "Customer operations",

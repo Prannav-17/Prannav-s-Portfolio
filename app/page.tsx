@@ -42,7 +42,8 @@ const Band = ({ n, title }: { n: string; title: string }) => (
 );
 
 export default function Home() {
-  const [feat, ...rest] = projects;
+  const live = projects.filter((p) => p.kind === "Live app");
+  const rest = projects.filter((p) => p.kind !== "Live app");
   return (
     <>
       <div className="loader" aria-hidden="true">
@@ -62,7 +63,7 @@ export default function Home() {
             <h1 data-hwords>
               <Words text="Product Manager who" />{" "}
               <span className="nw"><em className="hl"><Words text="ships" /></em><Words text=":" /></span>{" "}
-              <Words text="one live app and four product prototypes, built end to end" />
+              <Words text="two live apps and four product prototypes, built end to end" />
             </h1>
             <div data-h><Chat about={<ChatCaseStudy entries={KB_COUNT} />} /></div>
             <p className="sub hero-sub" data-h>This site is run by an assistant. Ask it anything about what Prannav has built, how he works and where he&apos;d fit, and it will show you the work</p>
@@ -74,28 +75,28 @@ export default function Home() {
           <div className="wrap">
             <div className="head">
               <h2 data-a="words"><Words text="He builds the products himself" /></h2>
-              <p data-a="up">One live app, tested with real friend groups, and four enterprise product prototypes that show how he thinks a problem through, end to end</p>
+              <p data-a="up">Two live apps, one tested with real friend groups and one he uses every day, plus four enterprise product prototypes that show how he thinks a problem through, end to end</p>
             </div>
-            <div className="feat" data-a="up">
-              <div className="txt">
-                <span className="tag live"><span className="pulse" />Live app</span>
-                <h2 style={{ marginTop: 10 }}>{feat.name}</h2>
-                <p className="lead">{feat.tagline}</p>
-                <ul className="facts">
-                  <li><b>~3 min</b><span>to a group decision in live testing</span></li>
-                  <li><b>0</b><span>sign-ups or downloads</span></li>
-                  <li><b>32</b><span>languages, on Indian streaming services</span></li>
-                </ul>
-                <div className="row">
-                  <a className="btn acc" href={feat.href} target="_blank" rel="noreferrer" data-magnetic>Try the live app ↗</a>
-                  <a className="btn" href={`/works/${feat.slug}`} target="_blank" rel="noreferrer">How it works</a>
+            {live.map((feat, i) => (
+              <div key={feat.slug} className={`feat${i % 2 ? " flip" : ""}`} data-a="up">
+                <div className="txt">
+                  <span className="tag live"><span className="pulse" />Live app</span>
+                  <h2 style={{ marginTop: 10 }}>{feat.name}</h2>
+                  <p className="lead">{feat.tagline}</p>
+                  <ul className="facts">
+                    {feat.facts?.map((f) => <li key={f.b}><b>{f.b}</b><span>{f.t}</span></li>)}
+                  </ul>
+                  <div className="row">
+                    <a className="btn acc" href={feat.href} target="_blank" rel="noreferrer" data-magnetic>Try the live app ↗</a>
+                    <a className="btn" href={`/works/${feat.slug}`} target="_blank" rel="noreferrer">How it works</a>
+                  </div>
                 </div>
+                <a className="vis" href={`/works/${feat.slug}`} target="_blank" rel="noreferrer" data-view aria-label={`How ${feat.name} works`}>
+                  <i className="ring r1" /><i className="ring r2" />
+                  <div className="phone" data-float><AutoVideo src={feat.media} poster={feat.poster} fallback={feat.fallback} /></div>
+                </a>
               </div>
-              <a className="vis" href={`/works/${feat.slug}`} target="_blank" rel="noreferrer" data-view aria-label={`How ${feat.name} works`}>
-                <i className="ring r1" /><i className="ring r2" />
-                <div className="phone" data-float><AutoVideo src={feat.media} poster="/media/lets-match-poster.webp" fallback="/media/lets-match-anim.webp" /></div>
-              </a>
-            </div>
+            ))}
             <div className="grid" data-a="stagger">
               {rest.map((p) => <WorkCard key={p.slug} p={p} />)}
             </div>

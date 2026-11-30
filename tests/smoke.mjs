@@ -50,7 +50,11 @@ await step("chat: type a question and press send", async () => {
 console.log("Works");
 await page.goto(BASE, { waitUntil: "networkidle" });
 const hrefs = await page.locator("a[href^='/works/']").evaluateAll((a) => [...new Set(a.map((x) => x.getAttribute("href")))]);
-await step("five works listed", async () => { if (hrefs.length !== 5) throw new Error(`found ${hrefs.length}`); });
+await step("six works listed", async () => { if (hrefs.length !== 6) throw new Error(`found ${hrefs.length}`); });
+await step("two live apps featured: Let's Match, then Lumen", async () => {
+  const names = await page.locator(".feat h2").allInnerTexts();
+  if (names.join() !== "Let's Match,Lumen") throw new Error(names.join(", "));
+});
 await step("order: Helix and Revora right after Let's Match", async () => {
   const names = await page.locator(".grid .work h3").allInnerTexts();
   if (names[0] !== "Helix" || names[1] !== "Revora") throw new Error(names.join(", "));
@@ -68,9 +72,9 @@ for (const h of hrefs) {
     await pop.close();
   });
 }
-await step("live app button points to lets-match.com", async () => {
-  const h = await page.locator("a.btn.acc").first().getAttribute("href");
-  if (!h.includes("lets-match.com")) throw new Error(h);
+await step("live app buttons point to lets-match.com and lumenhabits.vercel.app", async () => {
+  const h = await page.locator(".feat a.btn.acc").evaluateAll((a) => a.map((x) => x.getAttribute("href")));
+  if (!h[0].includes("lets-match.com") || !h[1].includes("lumenhabits.vercel.app")) throw new Error(h.join(", "));
 });
 
 console.log("CV and other links");

@@ -29,7 +29,7 @@ export default async function Work({ params }: { params: Promise<{ slug: string 
         </div>
         <div className={`frame${p.portrait ? " ph" : ""}`} data-a="up">
           {!p.portrait && <div className="bar"><i /><i /><i /></div>}
-          <AutoVideo src={p.media} poster={p.shot} fallback={p.slug === "lets-match" ? "/media/lets-match-anim.webp" : undefined} />
+          <AutoVideo src={p.media} poster={p.shot} fallback={p.fallback} />
         </div>
         <div className="cta" style={{ justifyContent: "center" }}>
           <a className="btn acc" href={p.href} target="_blank" rel="noreferrer" data-magnetic>{p.kind === "Live app" ? "Open the live app ↗" : "Open the full prototype ↗"}</a>
