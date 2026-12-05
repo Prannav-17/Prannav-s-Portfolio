@@ -297,11 +297,12 @@ html:not(.motion) .work:hover{transform:translateY(-4px)}
 .pill-n{display:block;margin-bottom:8px;font-family:var(--serif);font-style:italic;font-size:32px;line-height:1;color:var(--sky2)}
 
 /* ---------- CV ---------- */
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:30px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:44px}
 .stat{background:linear-gradient(160deg,#fff,var(--sky6));border:1px solid var(--sky5);border-radius:22px;padding:22px 22px 20px}
 .stat b{display:block;font-size:clamp(34px,4vw,50px);line-height:1.05;letter-spacing:-.035em;color:var(--acc);font-variant-numeric:tabular-nums}
 .stat span{display:block;margin-top:8px;color:var(--mut);font-size:14.5px;line-height:1.45}
 .cta{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:34px}
+.cta-top{margin:-28px 0 30px}
 .cvg{display:grid;grid-template-columns:1.4fr 1fr;gap:44px}
 .tl{position:relative;display:flex;flex-direction:column;gap:26px;padding-left:32px}
 .tl-line{position:absolute;left:6px;top:8px;bottom:8px;width:2px;border-radius:2px;background:var(--line)}

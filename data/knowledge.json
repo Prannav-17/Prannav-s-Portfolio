@@ -329,7 +329,7 @@
     "Is he technical?",
     "Can he code?"
    ],
-   "answer": "Skills: product discovery and user research, 0 to 1 product launches, roadmap input and prioritization, product analytics and metrics, competitive benchmarking, pricing and unit economics, customer feedback loops, and cross-functional execution. Tools: Jira, Notion, SQL, advanced Excel, Power BI, Salesforce CRM, Freshworks CRM, Google Apps Script and PowerPoint.",
+   "answer": "Skills: product discovery and user research, 0 to 1 product launches, roadmap input and prioritization, product analytics and metrics, competitive benchmarking, pricing and unit economics, customer feedback loops, cross-functional execution, and AI product building with LLMs and retrieval (RAG), as in this site's assistant. Tools: Claude Code, React, TypeScript, Supabase and Vercel for building his apps, plus Jira, Notion, SQL, advanced Excel, Power BI, Salesforce CRM, Freshworks CRM, Google Apps Script and PowerPoint.",
    "source": "Resume → Skills, Tools",
    "visibility": "public"
   },

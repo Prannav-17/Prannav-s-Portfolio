@@ -127,6 +127,10 @@ export default function Home() {
         <section id="cv" className="sec">
           <Band n="03" title="CV" />
           <div className="wrap">
+            <div className="cta cta-top" data-a="up">
+              <a className="btn pri" href="/cv" target="_blank" rel="noreferrer" data-magnetic>View CV ↗</a>
+              <a className="btn" href="/Prannav_K_B_CV.pdf" download>Download PDF</a>
+            </div>
             <div className="head">
               <h2 data-a="words"><Words text="Experience at a glance" /></h2>
               <p data-a="up">MBA, <span className="iim">IIM Kozhikode</span> (2025) · BBA, University of Madras (2020) · Class X, State Rank 10 of 1.3 Mn</p>
@@ -139,10 +143,6 @@ export default function Home() {
                 </div>
               ))}
             </div>
-            <div className="cta" data-a="up">
-              <a className="btn pri" href="/cv" target="_blank" rel="noreferrer" data-magnetic>View CV ↗</a>
-              <a className="btn" href="/Prannav_K_B_CV.pdf" download>Download PDF</a>
-            </div>
             <div className="cvg">
               <div className="tl" data-tl>
                 <span className="tl-line" aria-hidden="true"><i /></span>
@@ -150,9 +150,9 @@ export default function Home() {
               </div>
               <div data-a="stagger">
                 <div className="pill" style={{ marginBottom: 16 }}><h3>Skills</h3>
-                  <div className="kv" data-a="pop">{["Product discovery", "0 to 1 launches", "Prioritization", "Product analytics", "Competitive benchmarking", "Pricing and unit economics", "Customer feedback loops"].map((s) => <span key={s}>{s}</span>)}</div></div>
+                  <div className="kv" data-a="pop">{["Product discovery", "0 to 1 launches", "Prioritization", "Product analytics", "Competitive benchmarking", "Pricing and unit economics", "Customer feedback loops", "AI product building (LLM, RAG)"].map((s) => <span key={s}>{s}</span>)}</div></div>
                 <div className="pill" style={{ marginBottom: 16 }}><h3>Tools</h3>
-                  <div className="kv" data-a="pop">{["Jira", "Notion", "SQL", "Excel", "Power BI", "Salesforce", "Freshworks CRM", "Apps Script"].map((s) => <span key={s}>{s}</span>)}</div></div>
+                  <div className="kv" data-a="pop">{["Claude Code", "React", "TypeScript", "Supabase", "Vercel", "Jira", "Notion", "SQL", "Excel", "Power BI", "Salesforce", "Freshworks CRM", "Apps Script"].map((s) => <span key={s}>{s}</span>)}</div></div>
                 <div className="pill"><h3>Looking for</h3><p>Product Manager roles, ideally on AI-powered products, in B2B SaaS, fintech or consumer tech. Bengaluru, Chennai, remote or hybrid</p></div>
               </div>
             </div>
