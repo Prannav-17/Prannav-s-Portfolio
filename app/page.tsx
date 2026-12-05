@@ -24,7 +24,7 @@ const exp: { when: string; role: string; text: string; points?: string[] }[] = [
 ];
 
 const stats = [
-  { to: 3, suffix: "+", label: "Years across B2B SaaS and e-commerce" },
+  { to: 4, label: "Years across B2B SaaS and e-commerce" },
   { to: 5, suffix: "%", label: "Uplift in product-page-to-cart conversion for Trust Shield, A/B tested" },
   { from: 4, to: 66, prefix: "4 → ", label: "Cities Trust Shield reached, picked by demand and service-centre reach" },
   { to: 25, suffix: " Mn+", label: "Loyalty members: owned the P&L, built the CY2026 plan" },

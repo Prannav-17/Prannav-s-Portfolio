@@ -69,7 +69,7 @@ for (const [name, opts] of Object.entries(profiles)) {
   });
   await step("numbers count up to their real values", async () => {
     const t = await page.locator(".stat b").allInnerTexts();
-    if (t.join("|") !== "3+|5%|4 → 66|25 Mn+") throw new Error(t.join("|"));
+    if (t.join("|") !== "4|5%|4 → 66|25 Mn+") throw new Error(t.join("|"));
   });
   await step(reduced ? "reduced motion: nothing animates, smooth scroll is off" : "header tightens after scrolling", async () => {
     const s = await page.evaluate(() => ({ motion: document.documentElement.classList.contains("motion"), lenis: !!window.__lenis, scrolled: document.querySelector(".hdr").classList.contains("scrolled") }));
