@@ -61,7 +61,7 @@ export default function Home() {
           <div className="wrap hero-in">
             <div className="eyebrow badge" data-h><span className="pulse" />Ask Prannav · AI assistant</div>
             <h1 data-hwords>
-              <Words text="Product Manager who" />{" "}
+              <Words text="Product Builder who" />{" "}
               <span className="nw"><em className="hl"><Words text="ships" /></em><Words text=":" /></span>{" "}
               <Words text="two live apps and four product prototypes, built end to end" />
             </h1>
@@ -115,8 +115,8 @@ export default function Home() {
                 <div className="pill"><span className="pill-n">02</span><h3>Value over interface</h3><p>Great products are defined by the value they deliver to the end user, with a friendly design, not by how good the interface looks</p></div>
               </div>
               <div data-a="up">
-                <h3>Why product management</h3>
-                <p className="muted">At Flipkart he decides which problems are worth solving; at Freshworks and ZoomInfo he learnt what makes customers pay for a solution. Product management is the job that does both, and he already builds the products himself</p>
+                <h3>Why product</h3>
+                <p className="muted">At Flipkart he decides which problems are worth solving; at Freshworks and ZoomInfo he learnt what makes customers pay for a solution. Building products is the job that does both, and he already does it end to end</p>
                 <h3 style={{ marginTop: 22 }}>Outside work</h3>
                 <p className="muted" style={{ margin: 0 }}>He follows Formula 1 closely and watches races on weekends with friends, and stays active through cricket and running</p>
               </div>
@@ -153,7 +153,7 @@ export default function Home() {
                   <div className="kv" data-a="pop">{["Product discovery", "0 to 1 launches", "Prioritization", "Product analytics", "Competitive benchmarking", "Pricing and unit economics", "Customer feedback loops", "AI product building (LLM, RAG)"].map((s) => <span key={s}>{s}</span>)}</div></div>
                 <div className="pill" style={{ marginBottom: 16 }}><h3>Tools</h3>
                   <div className="kv" data-a="pop">{["Claude Code", "React", "TypeScript", "Supabase", "Vercel", "Jira", "Notion", "SQL", "Excel", "Power BI", "Salesforce", "Freshworks CRM", "Apps Script"].map((s) => <span key={s}>{s}</span>)}</div></div>
-                <div className="pill"><h3>Looking for</h3><p>Product Manager roles, ideally on AI-powered products, in B2B SaaS, fintech or consumer tech. Bengaluru, Chennai, remote or hybrid</p></div>
+                <div className="pill"><h3>Looking for</h3><p>Product Builder roles, from product strategy to shipping, ideally on AI-powered products, in B2B SaaS, fintech or consumer tech. Bengaluru, Chennai, remote or hybrid</p></div>
               </div>
             </div>
           </div>
@@ -166,7 +166,7 @@ export default function Home() {
             <div className="wrap">
               <div className="head center">
                 <h2 className="giant" data-a="words"><Words text="Let's talk" /></h2>
-                <p data-a="up">Open to Product Manager roles in Bengaluru, Chennai, remote or hybrid</p>
+                <p data-a="up">Open to Product Builder roles in Bengaluru, Chennai, remote or hybrid</p>
               </div>
               <div className="contact" data-a="stagger">
                 <a href={`mailto:${EMAIL}`} data-magnetic><small>Email</small><b>{EMAIL}</b><span className="go">↗</span></a>
