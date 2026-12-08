@@ -79,3 +79,11 @@ export function cardsFor(ids: string[]): Card[] {
   return out.slice(0, 6);
 }
 export const projectCard = (slug: string) => proj[slug];
+// Cards for the entries' products that the answer text actually names (plus an optional page's own project)
+export function cardsMentioned(ids: string[], text: string, page?: string): Card[] {
+  const t = text.toLowerCase();
+  const named = (c: Card) => c.tag === "CV" ? /\b(cv|resume|résumé)\b/i.test(text) : t.includes(c.title.toLowerCase());
+  const pool = cardsFor(ids);
+  if (page && proj[page] && !pool.includes(proj[page])) pool.push(proj[page]);
+  return pool.filter(named);
+}

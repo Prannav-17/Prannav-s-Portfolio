@@ -26,6 +26,13 @@ export function allow(ip: string): "ok" | "minute" | "day" {
   return "ok";
 }
 
+// Seconds until this visitor can ask again: when the oldest question in the last minute ages out, or at UTC midnight
+export function retryAfter(ip: string, gate: "minute" | "day"): number {
+  if (gate === "day") { const n = new Date(); return Math.ceil((Date.UTC(n.getUTCFullYear(), n.getUTCMonth(), n.getUTCDate() + 1) - n.getTime()) / 1000); }
+  const oldest = Math.min(...(perMin.get(ip) ?? [Date.now()]));
+  return Math.max(1, Math.ceil((oldest + 60_000 - Date.now()) / 1000));
+}
+
 export function llmBudget(): boolean {
   if (global.day !== day()) global = { day: day(), n: 0 };
   if (global.n >= LIMITS.globalLlmPerDay) return false;

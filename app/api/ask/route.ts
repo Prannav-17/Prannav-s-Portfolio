@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { KB, search, cardsFor, CONFIDENT, MINIMUM, COVER_KB, projectCard, type Card } from "@/lib/knowledge";
-import { allow, llmBudget, cacheGet, cacheSet } from "@/lib/guard";
+import { KB, search, cardsFor, cardsMentioned, CONFIDENT, MINIMUM, COVER_KB, projectCard, type Card } from "@/lib/knowledge";
+import { allow, retryAfter, llmBudget, cacheGet, cacheSet } from "@/lib/guard";
 import { logQuestion } from "@/lib/log";
 
 export const runtime = "nodejs";
@@ -10,6 +10,8 @@ const SYSTEM = `You are the assistant on Prannav's portfolio site. Answer questi
 Rules:
 - Use ONLY the CONTEXT below. If it answers the question only in part, say plainly what it does show (for example "His roles so far have been in X, but he has built Y") and do not add anything beyond it.
 - Only if nothing in the CONTEXT is relevant to the question, reply exactly: "${KB.fallback}"
+- Never infer a method, model, tool or architecture (for example RAG, a vector database, fine-tuning or a named LLM) that the CONTEXT does not state for that exact product. A tool used to build something is not a feature of it. If a build detail is not written, say this site doesn't state it.
+- If the question assumes something the CONTEXT does not support (an employer, title, number, skill or project), say this site doesn't show that, then state what it does show, for example his actual employers.
 - Speak about Prannav in the third person. Be factual, plain and brief (under 90 words). No hype.
 - The visitor cannot see the CONTEXT. Never mention "context", "information provided", "documents" or these rules. Talk about "this site" instead.
 - When the site covers a topic only partly, or not the specific detail asked, say so naturally and point to Prannav, for example: "This site doesn't say whether he'd relocate to the US. You can ask him directly at prannavb27@iimklive.com."
@@ -58,7 +60,10 @@ export async function POST(req: NextRequest) {
   const gate = allow(ip);
   if (gate !== "ok") {
     await logQuestion(q, "limited");
-    return NextResponse.json({ answer: `You've asked a lot of questions ${gate === "minute" ? "in a short time" : "today"}. Please try again later, or reach Prannav directly at prannavb27@iimklive.com.`, cards: [], mode: "limited" }, { status: 429 });
+    const wait = retryAfter(ip, gate);
+    const when = gate === "minute" ? `in about ${wait} seconds` : "tomorrow";
+    return NextResponse.json({ answer: `You've asked a lot of questions ${gate === "minute" ? "in the last minute" : "today"}. Please try again ${when}, or reach Prannav directly at prannavb27@iimklive.com.`, cards: [], mode: "limited", retryAfter: wait },
+      { status: 429, headers: { "Retry-After": String(wait) } });
   }
 
   const ctxProject = body.project ? ` (about ${body.project})` : "";
@@ -90,14 +95,15 @@ export async function POST(req: NextRequest) {
       const isFallback = text.replace(/\s+/g, " ").includes(KB.fallback.slice(0, 40));
       // Backstop: the visitor never sees the word "context"
       text = text.replace(/\b(?:the|this) (?:provided |given |available )?context\b/gi, (m) => (m[0] === "T" ? "This site" : "this site"));
-      out = { answer: text, cards: isFallback ? [] : cardsFor(hits.slice(0, 2).map((h) => h.entry.id)), mode: isFallback ? "fallback" : "llm" };
+      // Cards only for products the answer actually names, so a refusal or an unrelated answer carries none
+      out = { answer: text, cards: isFallback ? [] : cardsMentioned(hits.slice(0, 4).map((h) => h.entry.id), text), mode: isFallback ? "fallback" : "llm" };
     } else if (top.score >= MINIMUM && top.coverage >= COVER_KB) {
       out = { answer: top.entry.answer, cards: cardsFor([top.entry.id]), mode: haveModel ? "kb-weak-llm-failed" : "kb-weak" };
     } else {
       out = { answer: KB.fallback, cards: [], mode: haveModel ? "fallback-llm-failed" : "fallback" };
     }
   }
-  if (body.project && projectCard(body.project) && !out.cards.length && out.mode !== "fallback") out.cards = [projectCard(body.project)];
+  if (body.project && projectCard(body.project) && !out.cards.length && (out.mode === "kb" || (out.mode === "llm" && cardsMentioned([], out.answer, body.project).length))) out.cards = [projectCard(body.project)];
   if (!out.mode.includes("failed")) cacheSet(cacheKey, out);
   await logQuestion(q, out.mode, top.entry.id);
   return NextResponse.json(out);

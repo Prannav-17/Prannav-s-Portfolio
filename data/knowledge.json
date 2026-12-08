@@ -329,7 +329,7 @@
     "Is he technical?",
     "Can he code?"
    ],
-   "answer": "Skills: product discovery and user research, 0 to 1 product launches, roadmap input and prioritization, product analytics and metrics, competitive benchmarking, pricing and unit economics, customer feedback loops, cross-functional execution, and AI product building with LLMs and retrieval (RAG), as in this site's assistant. Tools: Claude Code, React, TypeScript, Supabase and Vercel for building his apps, plus Jira, Notion, SQL, advanced Excel, Power BI, Salesforce CRM, Freshworks CRM, Google Apps Script and PowerPoint.",
+   "answer": "Skills: product discovery and user research, 0 to 1 product launches, roadmap input and prioritization, product analytics and metrics, competitive benchmarking, pricing and unit economics, customer feedback loops, cross-functional execution, and AI product building: this site's assistant grounds an open LLM in a knowledge base he wrote, using keyword retrieval. Tools: Claude Code (the AI coding tool he builds with), React, TypeScript, Supabase and Vercel for his apps, plus Jira, Notion, SQL, advanced Excel, Power BI, Salesforce CRM, Freshworks CRM, Google Apps Script and PowerPoint.",
    "source": "Resume → Skills, Tools",
    "visibility": "public"
   },
@@ -708,8 +708,29 @@
     "Show me his AI projects",
     "Has he built anything with AI?"
    ],
-   "answer": "This site is one of his AI builds. The assistant you're chatting with is connected to an LLM: your question is matched against a knowledge base Prannav wrote from his CV and projects, and the LLM writes the answer from those entries, so it stays grounded in facts. Beyond this site, his four prototypes put AI inside the workflow: Helix has AI Insights and an Ask Helix assistant, Performance uses guardrails that set what the AI can act on, Revora has AI Revenue Insights, and PeopleOS has a Copilot. He builds with Claude Code.",
+   "answer": "His one live LLM feature is this site's assistant: your question is matched against a knowledge base Prannav wrote from his CV and projects, and an open model writes the answer only from those entries. The four prototypes are clickable front-end demos on sample data. Their AI features (AI Insights and Ask Helix in Helix, AI Revenue Insights in Revora, Copilot in PeopleOS, guardrails in Performance) are designed and scripted to show how AI would fit the workflow; they are not connected to a live model. He builds with Claude Code, an AI coding tool, which is not the model behind any feature.",
    "source": "Resume; Projects",
+   "visibility": "public"
+  },
+  {
+   "id": "ai-stack",
+   "category": "ai",
+   "questions": [
+    "Has Prannav built anything with RAG?",
+    "Has he built anything with RAG? How does it work?",
+    "Does he use RAG?",
+    "Which LLM powers this assistant?",
+    "Which model powers this?",
+    "What model does this chatbot use?",
+    "Which vector database does he use?",
+    "What is the tech stack of this assistant?",
+    "Do the prototypes use AI?",
+    "Are the prototypes connected to an LLM?",
+    "Which LLM does Helix use?",
+    "Does Helix use a real LLM?"
+   ],
+   "answer": "Only one feature on this site runs on a live model: this assistant. It is retrieval-augmented, using keyword retrieval rather than a vector database. Each question is scored against 60+ entries Prannav wrote by hand (BM25-style, with a check that the entry covers the whole question). A close match is returned word for word; otherwise the 8 best entries go to an open model, gpt-oss-20b on Groq (Gemini as a backup), which may answer only from them and says so when the site doesn't cover something. The four prototypes are clickable demos on sample data: their AI features are scripted, with no live model, retrieval or vector store behind them.",
+   "source": "Site build; Projects",
    "visibility": "public"
   },
   {
@@ -852,7 +873,7 @@
     "Tell me about this chatbot",
     "Why did he build a chatbot portfolio?"
    ],
-   "answer": "A recruiter usually wants one or two things from a portfolio: does he fit the role, what has he built, how to reach him. So the site is an assistant: ask, and the answer comes in a sentence or two with the relevant work linked. Common questions are answered instantly from a hand-written knowledge base, matched by keyword search with a check that the answer covers the whole question. Only uncovered questions go to a language model, which may use only those entries and says so when the site doesn't cover something. It never discusses salary or other people, and questions are logged anonymously so the gaps become new answers. The full case study is under the chat on the home page.",
+   "answer": "A recruiter usually wants one or two things from a portfolio: does he fit the role, what has he built, how to reach him. So the site is an assistant: ask, and the answer comes in a sentence or two with the relevant work linked. Common questions are answered instantly from a hand-written knowledge base, matched by keyword search with a check that the answer covers the whole question. Only uncovered questions go to a language model, which may use only those entries and says so when the site doesn't cover something. It never discusses salary or other people, and questions are logged anonymously so the gaps become new answers. The full case study opens from \"How it works\" in the chat header on the home page.",
    "source": "Home → How this assistant works",
    "visibility": "public"
   }
