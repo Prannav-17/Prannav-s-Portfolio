@@ -59,7 +59,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
             <span style={{ width: 86, color: "var(--mut)" }}>{d}</span><div style={{ flex: 1, background: "#eef0f6", borderRadius: 6 }}><div style={{ width: `${(n / maxDay) * 100}%`, background: "var(--acc)", height: 10, borderRadius: 6 }} /></div><b>{n}</b></div>))}
         </div>
         <div className="pill"><h3>How they were answered</h3>
-          {routes.map(([r, n]) => <div key={r} style={{ display: "flex", justifyContent: "space-between", margin: "6px 0", fontSize: 14 }}><span>{({ kb: "Pre-written answer", cache: "Cached", llm: "AI model", "kb-weak": "Closest answer (weak match)", fallback: "No answer", limited: "Rate limited", "kb-weak-llm-failed": "Closest answer (AI model failed)", "fallback-llm-failed": "No answer (AI model failed)" } as Record<string, string>)[r] ?? r}</span><b>{n}</b></div>)}
+          {routes.map(([r, n]) => <div key={r} style={{ display: "flex", justifyContent: "space-between", margin: "6px 0", fontSize: 14 }}><span>{({ kb: "Pre-written answer", cache: "Cached", llm: "AI model", "kb-weak": "Closest answer (weak match)", fallback: "No answer", premise: "False premise corrected", limited: "Rate limited", "kb-weak-llm-failed": "Closest answer (AI model failed)", "fallback-llm-failed": "No answer (AI model failed)" } as Record<string, string>)[r] ?? r}</span><b>{n}</b></div>)}
         </div>
       </div>
 

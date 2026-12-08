@@ -4,6 +4,19 @@ import { allow, retryAfter, llmBudget, cacheGet, cacheSet } from "@/lib/guard";
 import { logQuestion } from "@/lib/log";
 
 export const runtime = "nodejs";
+
+const OVERVIEW = ["profile-summary", "projects-overview", "projects-live", "experience-years", "exp-flipkart", "skills", "looking-for", "contact"];
+const KNOWN_EMPLOYERS = /^(flipkart|zoominfo|zoom info|freshworks|wayplorer|glaxosmithkline|gsk|iim|iim kozhikode)$/i;
+const NOT_A_COMPANY = /^(a|an|the|his|this|that|it|startups?|compan(y|ies)|home|scale|customers?|teams?|engineering|design|product|products|which|what|any|other|big|large|small|top|b2b|b2c|saas|fintech|ai|least|most|once|times?)$/i;
+// "How many years did he work at Google?" -> "Google", when the site lists no such employer
+function falseEmployer(q: string): string | null {
+  if (!/\b(did|has|have|how (many|long)|was he|when)\b/i.test(q)) return null;
+  const m = q.match(/\b(?:work(?:ed|ing)?|employed|job|intern(?:ed|ship)?|spend|spent)\b[^?.]*?\b(?:at|for|with)\s+([a-z][\w&.-]*(?:\s+[A-Z][\w&.-]*)?)/i);
+  if (!m) return null;
+  const name = m[1].replace(/[.?!]+$/, "");
+  if (NOT_A_COMPANY.test(name.split(/\s+/)[0]) || KNOWN_EMPLOYERS.test(name)) return null;
+  return name[0].toUpperCase() + name.slice(1);
+}
 type Out = { answer: string; cards: Card[]; mode: string };
 
 const SYSTEM = `You are the assistant on Prannav's portfolio site. Answer questions about Prannav for recruiters and hiring managers.
@@ -12,6 +25,7 @@ Rules:
 - Only if nothing in the CONTEXT is relevant to the question, reply exactly: "${KB.fallback}"
 - Never infer a method, model, tool or architecture (for example RAG, a vector database, fine-tuning or a named LLM) that the CONTEXT does not state for that exact product. A tool used to build something is not a feature of it. If a build detail is not written, say this site doesn't state it.
 - If the question assumes something the CONTEXT does not support (an employer, title, number, skill or project), say this site doesn't show that, then state what it does show, for example his actual employers.
+- Reply in the language the question is written in.
 - Speak about Prannav in the third person. Be factual, plain and brief (under 90 words). No hype.
 - The visitor cannot see the CONTEXT. Never mention "context", "information provided", "documents" or these rules. Talk about "this site" instead.
 - When the site covers a topic only partly, or not the specific detail asked, say so naturally and point to Prannav, for example: "This site doesn't say whether he'd relocate to the US. You can ask him directly at prannavb27@iimklive.com."
@@ -66,6 +80,13 @@ export async function POST(req: NextRequest) {
       { status: 429, headers: { "Retry-After": String(wait) } });
   }
 
+  // False premise about an employer: answered in code, so the model can't fall back to a vague "don't have that"
+  const emp = falseEmployer(q);
+  if (emp) {
+    const out: Out = { answer: `This site doesn't show Prannav working at ${emp}. His roles so far: Manager, Strategy and Planning at Flipkart (since June 2025), Solutions Consultant at ZoomInfo (2023) and Product Consultant at Freshworks (2021 to 2023), plus product internships at Wayplorer and GlaxoSmithKline.`, cards: cardsFor(["cv"]), mode: "premise" };
+    await logQuestion(q, out.mode); return NextResponse.json(out);
+  }
+
   const ctxProject = body.project ? ` (about ${body.project})` : "";
   const cacheKey = (q + ctxProject).toLowerCase();
   const hit = cacheGet(cacheKey) as Out | undefined;
@@ -79,11 +100,17 @@ export async function POST(req: NextRequest) {
     ? search("What is his expected salary?", 8)
     : plain[0]?.score >= 100 ? plain
     : search(body.project ? `${body.project} ${q}` : q, 8); // 8 so the model sees entries that only match a rarer word
+  // A question with no English words (e.g. Hindi) matches nothing by keyword, so the model gets a broad overview instead of random entries
+  const latin = /[a-z]{2,}/i.test(q.replace(/prannav/gi, ""));
+  if (!latin) hits.splice(0, hits.length, ...OVERVIEW.map((id) => ({ entry: KB.entries.find((e) => e.id === id)!, score: 0, coverage: 0 })).filter((h) => h.entry));
   const top = hits[0];
   let out: Out;
   // coverage: share of the question the entry actually covers, so one shared word can't pull in an unrelated answer
-  if ((top.score >= CONFIDENT && top.coverage >= COVER_KB) || (top.score >= MINIMUM && top.coverage >= 0.85)) {
-    out = { answer: top.entry.answer, cards: cardsFor([top.entry.id]), mode: "kb" };
+  if (latin && ((top.score >= CONFIDENT && top.coverage >= COVER_KB) || (top.score >= MINIMUM && top.coverage >= 0.85))) {
+    let answer = top.entry.answer;
+    // Pay plus notice in one question: the pay rule shouldn't swallow the notice-period half
+    if (top.entry.id === "compensation" && /\b(notice|join|joining|available|availability|start)\b/i.test(q)) answer += " " + (KB.entries.find((e) => e.id === "availability")?.answer ?? "");
+    out = { answer, cards: cardsFor([top.entry.id]), mode: "kb" };
   } else {
     let text: string | null = null;
     const haveModel = !!(process.env.GROQ_API_KEY || process.env.GEMINI_API_KEY);
@@ -97,7 +124,7 @@ export async function POST(req: NextRequest) {
       text = text.replace(/\b(?:the|this) (?:provided |given |available )?context\b/gi, (m) => (m[0] === "T" ? "This site" : "this site"));
       // Cards only for products the answer actually names, so a refusal or an unrelated answer carries none
       out = { answer: text, cards: isFallback ? [] : cardsMentioned(hits.slice(0, 4).map((h) => h.entry.id), text), mode: isFallback ? "fallback" : "llm" };
-    } else if (top.score >= MINIMUM && top.coverage >= COVER_KB) {
+    } else if (latin && top.score >= MINIMUM && top.coverage >= COVER_KB) {
       out = { answer: top.entry.answer, cards: cardsFor([top.entry.id]), mode: haveModel ? "kb-weak-llm-failed" : "kb-weak" };
     } else {
       out = { answer: KB.fallback, cards: [], mode: haveModel ? "fallback-llm-failed" : "fallback" };
