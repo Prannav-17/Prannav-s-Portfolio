@@ -10,7 +10,9 @@ const tok = (s: string) =>
   (s.toLowerCase().replace(/[\u2018\u2019]/g, "'").match(/[a-z0-9']+/g) ?? [])
     .map((w) => w.replace(/'s$/, "").replace(/'/g, ""))
     .map((w) => stem(SYN[w] ?? w));
-const norm = (s: string) => tok(s).join(" ");
+// For exact matching, "Prannav", "he", "him" and "his" are the same word, so "What has he built?" matches "What has Prannav built?"
+const ME = new Set(["prannav", "he", "him", "his", "prannavs"]);
+const norm = (s: string) => tok(s).map((w) => (ME.has(w) ? "he" : w)).join(" ");
 
 const docs = KB.entries.map((e) => tok((e.questions.join(" ") + " ").repeat(3) + " " + e.answer).filter((w) => !STOP.has(w)));
 const N = docs.length;
@@ -81,8 +83,9 @@ export function cardsFor(ids: string[]): Card[] {
 export const projectCard = (slug: string) => proj[slug];
 // Cards for the entries' products that the answer text actually names (plus an optional page's own project)
 export function cardsMentioned(ids: string[], text: string, page?: string): Card[] {
-  const t = text.toLowerCase();
-  const named = (c: Card) => c.tag === "CV" ? /\b(cv|resume|résumé)\b/i.test(text) : t.includes(c.title.toLowerCase());
+  const flat = (x: string) => x.toLowerCase().replace(/[\u2018\u2019\u02bc]/g, "'"); // the model often writes Let’s with a curly apostrophe
+  const t = flat(text);
+  const named = (c: Card) => c.tag === "CV" ? /\b(cv|resume|résumé)\b/i.test(text) : t.includes(flat(c.title));
   const pool = cardsFor(ids);
   if (page && proj[page] && !pool.includes(proj[page])) pool.push(proj[page]);
   return pool.filter(named);

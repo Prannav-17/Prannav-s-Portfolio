@@ -38,6 +38,26 @@ function useTypedHint(on: boolean) {
   return text;
 }
 
+// Model replies can carry light Markdown (**bold**, "- " lists). Show it as formatting, never as raw symbols.
+// Built as React elements, not HTML, so nothing in a reply can inject markup.
+function inline(t: string) {
+  return t.split(/(\*\*[^*]+\*\*)/g).map((p, i) => (p.startsWith("**") && p.endsWith("**") && p.length > 4 ? <b key={i}>{p.slice(2, -2)}</b> : p.replace(/(^|\s)\*(\S[^*]*?)\*(?=\s|$|[.,;:])/g, "$1$2")));
+}
+function Rich({ text }: { text: string }) {
+  const blocks: ReactNode[] = [];
+  let list: string[] = [];
+  const flush = () => { if (list.length) { blocks.push(<ul key={blocks.length}>{list.map((x, i) => <li key={i}>{inline(x)}</li>)}</ul>); list = []; } };
+  for (const raw of text.split(/\n/)) {
+    const line = raw.trim().replace(/^#{1,6}\s+/, "");
+    const item = line.match(/^(?:[-*•]|\d+[.)])\s+(.*)$/);
+    if (item) { list.push(item[1]); continue; }
+    flush();
+    if (line) blocks.push(<p key={blocks.length}>{inline(line)}</p>);
+  }
+  flush();
+  return <div className="rt">{blocks}</div>;
+}
+
 export default function Chat({ project, compact = false, placeholder, starters: custom, about }: { project?: string; compact?: boolean; placeholder?: string; starters?: string[]; about?: ReactNode }) {
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [q, setQ] = useState("");
@@ -81,7 +101,7 @@ export default function Chat({ project, compact = false, placeholder, starters: 
       const j = await r.json();
       setMsgs((m) => [...m, { role: "a", text: j.answer, cards: j.cards }]);
     } catch {
-      setMsgs((m) => [...m, { role: "a", text: "Something went wrong. You can reach Prannav at prannavb27@iimklive.com." }]);
+      setMsgs((m) => [...m, { role: "a", text: "Something went wrong. You can reach Prannav at prannavb27@iimklive.com or 99400 33571." }]);
     } finally { setBusy(false); }
   }
 
@@ -106,7 +126,7 @@ export default function Chat({ project, compact = false, placeholder, starters: 
         <div className="msgs" ref={box} aria-live="polite" data-lenis-prevent>
           {msgs.map((m, i) => (
             <div key={i} className={`msg ${m.role}`}>
-              {m.text}
+              {m.role === "a" ? <Rich text={m.text} /> : m.text}
               {m.cards && m.cards.length > 0 && (
                 <div className="cards">
                   {m.cards.map((c) => (

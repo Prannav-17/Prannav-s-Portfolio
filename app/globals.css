@@ -123,6 +123,7 @@ html.motion .avatar-wrap[data-h]{transform:scale(.4)}
 .msg{max-width:92%;padding:12px 17px;border-radius:20px;font-size:15.5px;white-space:pre-wrap}
 .msg.u{align-self:flex-end;background:linear-gradient(135deg,var(--acc),#0284c7);color:#fff;border-bottom-right-radius:6px;transform-origin:right bottom;animation:inR .55s var(--spring) both}
 .msg.a{align-self:flex-start;background:var(--sky6);border:1px solid var(--sky5);border-bottom-left-radius:6px;transform-origin:left bottom;animation:inL .65s var(--spring) both}
+.msg.a .rt{white-space:normal}.rt p{margin:0}.rt p+p,.rt p+ul,.rt ul+p{margin-top:8px}.rt ul{margin:4px 0 0;padding-left:18px}.rt li{margin:3px 0}.rt li::marker{color:var(--sky2)}.rt b{font-weight:650;color:var(--ink)}
 @keyframes inR{from{opacity:0;transform:translateX(26px) scale(.85)}}
 @keyframes inL{from{opacity:0;transform:translateY(16px) scale(.9)}}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-top:10px;white-space:normal}
