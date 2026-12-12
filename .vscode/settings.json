@@ -1,0 +1,29 @@
+{
+  // Hide build output so the file tree shows only source
+  "files.exclude": {
+    "**/.next": true,
+    "**/*.tsbuildinfo": true,
+    "next-env.d.ts": true
+  },
+  // Keep search and file watching off build output and dependencies
+  "search.exclude": {
+    "**/.next": true,
+    "**/node_modules": true,
+    "package-lock.json": true,
+    "public/media": true
+  },
+  "files.watcherExclude": {
+    "**/.next/**": true,
+    "**/node_modules/**": true
+  },
+  // Use the project's TypeScript for accurate IntelliSense
+  "typescript.tsdk": "node_modules/typescript/lib",
+  // Group related files under their parent in the explorer
+  "explorer.fileNesting.enabled": true,
+  "explorer.fileNesting.patterns": {
+    "package.json": "package-lock.json, .npmrc",
+    "tsconfig.json": "tsconfig.*.json, next-env.d.ts",
+    ".env.example": ".env*",
+    "README.md": "AGENTS.md"
+  }
+}
