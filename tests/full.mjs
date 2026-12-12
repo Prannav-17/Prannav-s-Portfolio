@@ -152,6 +152,54 @@ for (const [name, opts] of Object.entries(profiles)) {
   await step("send button disabled when input is empty", async () => {
     await home(); if (!(await page.locator(".send").isDisabled())) throw new Error("enabled");
   });
+  // Voice: a stand-in for the browser's speech-to-text "hears" a question, so the test needs no microphone
+  await step("mic button fills the box with the spoken question, then it can be sent", async () => {
+    const vp = await ctx.newPage();
+    await vp.addInitScript(() => {
+      class FakeRec { start() { setTimeout(() => { this.onresult?.({ results: [[{ transcript: "What is his" }]] }); }, 150);
+        setTimeout(() => { this.onresult?.({ results: [[{ transcript: "What is his notice period" }]] }); this.onend?.(); }, 450); }
+        stop() { this.onend?.(); } abort() {} }
+      window.webkitSpeechRecognition = FakeRec; window.SpeechRecognition = undefined;
+    });
+    await vp.goto(BASE, { waitUntil: "networkidle" });
+    const mic = vp.getByRole("button", { name: "Speak your question" });
+    await mic.waitFor({ timeout: 5000 });
+    if (mobile) { // phones: mic in the send button's place until there is text
+      if (await vp.locator(".send").isVisible()) throw new Error("send shown next to the mic on an empty box");
+    } else {
+      const mb = await mic.boundingBox(), sb = await vp.locator(".send").boundingBox();
+      if (mb.x + mb.width > sb.x + 1) throw new Error("mic is not left of the send button");
+    }
+    await (mobile ? mic.tap() : mic.click());
+    await vp.waitForFunction(() => document.querySelector(".inrow input").value === "What is his notice period", null, { timeout: 5000 });
+    if (await vp.locator(".mic.on").count()) throw new Error("still shows listening after speech ended");
+    if (mobile && await vp.locator(".mic").isVisible()) throw new Error("mic still shown once there is text");
+    await (mobile ? vp.locator(".send").tap() : vp.locator(".send").click());
+    await vp.waitForFunction(() => { const a = [...document.querySelectorAll(".msg.a")].pop(); return a && !a.querySelector(".dots"); }, null, { timeout: 20000 });
+    if (!/2 months/.test(await vp.locator(".msg.a").last().innerText())) throw new Error("spoken question not answered");
+    await noOverflow(vp, "home with mic");
+    await vp.close();
+  });
+  await step("blocked microphone shows a clear message", async () => {
+    const vp = await ctx.newPage();
+    await vp.addInitScript(() => {
+      class FakeRec { start() { setTimeout(() => { this.onerror?.({ error: "not-allowed" }); this.onend?.(); }, 100); } stop() {} abort() {} }
+      window.webkitSpeechRecognition = FakeRec; window.SpeechRecognition = undefined;
+    });
+    await vp.goto(BASE, { waitUntil: "networkidle" });
+    await vp.getByRole("button", { name: "Speak your question" }).click();
+    await vp.locator(".mic-err").getByText(/Microphone is blocked/).waitFor({ timeout: 5000 });
+    await vp.close();
+  });
+  await step("no mic button where the browser has no speech-to-text", async () => {
+    const vp = await ctx.newPage();
+    await vp.addInitScript(() => { delete window.webkitSpeechRecognition; delete window.SpeechRecognition; window.webkitSpeechRecognition = undefined; });
+    await vp.goto(BASE, { waitUntil: "networkidle" });
+    await vp.waitForTimeout(500);
+    if (await vp.locator(".mic").count()) throw new Error("mic shown without speech support");
+    if (/Voice uses/.test(await vp.locator(".note").innerText())) throw new Error("voice note shown without speech support");
+    await vp.close();
+  });
   await step("chat answer cards open the right pages", async () => {
     await home();
     await tap(page.locator(".chip").first());

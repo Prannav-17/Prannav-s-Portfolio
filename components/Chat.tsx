@@ -58,6 +58,49 @@ function Rich({ text }: { text: string }) {
   return <div className="rt">{blocks}</div>;
 }
 
+// Voice input: the browser's own speech-to-text (Chrome, Edge, Safari). Free, no key, no server.
+// Where the browser has none (Firefox), the mic button is simply not shown.
+type Rec = { lang: string; interimResults: boolean; continuous: boolean; start(): void; stop(): void; abort(): void;
+  onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
+  onerror: ((e: { error: string }) => void) | null; onend: (() => void) | null };
+type RecCtor = new () => Rec;
+
+function useVoice(onText: (t: string) => void, onDone: () => void) {
+  const [Ctor, setCtor] = useState<RecCtor | null>(null);
+  const [on, setOn] = useState(false);
+  const [err, setErr] = useState("");
+  const rec = useRef<Rec | null>(null);
+  // Checked after mount, so the server-rendered page and the first browser render match
+  useEffect(() => {
+    const w = window as Window & { SpeechRecognition?: RecCtor; webkitSpeechRecognition?: RecCtor };
+    setCtor(() => w.SpeechRecognition ?? w.webkitSpeechRecognition ?? null);
+    return () => rec.current?.abort();
+  }, []);
+  const stop = () => rec.current?.stop();
+  const start = () => {
+    if (!Ctor || rec.current) return;
+    const r = new Ctor();
+    const lang = navigator.language || "en-IN";
+    r.lang = lang.toLowerCase().startsWith("en") ? lang : "en-IN";
+    r.interimResults = true; r.continuous = false;
+    r.onresult = (e) => onText(Array.from(e.results, (x) => x[0]?.transcript ?? "").join("").trim());
+    r.onerror = (e) => setErr(
+      e.error === "not-allowed" || e.error === "service-not-allowed" ? "Microphone is blocked. Allow it in your browser settings, or type your question" :
+      e.error === "no-speech" ? "Didn't catch that. Tap the mic and try again" :
+      e.error === "aborted" ? "" : "Voice isn't working right now. Please type your question");
+    r.onend = () => { rec.current = null; setOn(false); onDone(); };
+    rec.current = r; setErr(""); setOn(true);
+    try { r.start(); } catch { rec.current = null; setOn(false); }
+  };
+  return { ok: !!Ctor, on, err, start, stop };
+}
+
+const MicIcon = () => (
+  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" />
+  </svg>
+);
+
 export default function Chat({ project, compact = false, placeholder, starters: custom, about }: { project?: string; compact?: boolean; placeholder?: string; starters?: string[]; about?: ReactNode }) {
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [q, setQ] = useState("");
@@ -74,6 +117,8 @@ export default function Chat({ project, compact = false, placeholder, starters: 
     io.observe(el);
     return () => io.disconnect();
   }, []);
+  const input = useRef<HTMLInputElement>(null);
+  const voice = useVoice((t) => setQ(t.slice(0, 300)), () => input.current?.focus());
   const hint = useTypedHint(!compact && !focus && !q && onScreen);
   // A new answer opens at its first line, not its last, so long answers read top-down (matters most on phones)
   useEffect(() => {
@@ -95,6 +140,7 @@ export default function Chat({ project, compact = false, placeholder, starters: 
 
   async function ask(text: string) {
     const t = text.trim(); if (!t || busy) return;
+    voice.stop();
     setHow(false); setQ(""); setMsgs((m) => [...m, { role: "u", text: t }]); setBusy(true);
     try {
       const r = await fetch("/api/ask", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ q: t, project }) });
@@ -142,19 +188,26 @@ export default function Chat({ project, compact = false, placeholder, starters: 
           {busy && <div className="msg a"><span className="dots"><span /><span /><span /></span></div>}
         </div>
       )}
-      <form className="inrow" onSubmit={(e) => { e.preventDefault(); ask(q); }}>
-        <input value={q} onChange={(e) => setQ(e.target.value)} maxLength={300} aria-label="Ask a question about Prannav"
+      <form className={`inrow${voice.ok ? " voice" : ""}${q.trim() ? " typed" : ""}`} onSubmit={(e) => { e.preventDefault(); ask(q); }}>
+        <input ref={input} value={q} onChange={(e) => setQ(e.target.value)} maxLength={300} aria-label="Ask a question about Prannav"
           onFocus={() => setFocus(true)} onBlur={() => setFocus(false)}
-          placeholder={compact ? placeholder ?? "Ask anything about Prannav" : focus ? "Ask anything about Prannav" : hint} />
+          placeholder={voice.on ? "Listening… ask your question" : compact ? placeholder ?? "Ask anything about Prannav" : focus ? "Ask anything about Prannav" : hint} />
+        {voice.ok && (
+          <button type="button" className={`mic${voice.on ? " on" : ""}`} disabled={busy} onClick={() => (voice.on ? voice.stop() : voice.start())}
+            aria-label={voice.on ? "Stop listening" : "Speak your question"} aria-pressed={voice.on} title={voice.on ? "Stop listening" : "Speak your question"}>
+            <MicIcon />
+          </button>
+        )}
         <button className={`send${busy ? " go" : ""}`} disabled={busy || !q.trim()} aria-label="Send"><span>→</span></button>
       </form>
+      {voice.err && <div className="mic-err" role="status">{voice.err}</div>}
       {msgs.length === 0 && !how && (
         <div className="chips">
           {!compact && <span className="chips-k">Popular</span>}
           {starters.map((s) => <button key={s} className="chip" onClick={() => ask(s)}>{s}<span className="chip-go" aria-hidden="true">↗</span></button>)}
         </div>
       )}
-      {!compact && <div className="note">AI assistant · Answers come only from this site · Questions are logged anonymously</div>}
+      {!compact && <div className="note">AI assistant · Answers come only from this site · Questions are logged anonymously{voice.ok && " · Voice uses your browser's speech-to-text"}</div>}
     </div>
   );
 }

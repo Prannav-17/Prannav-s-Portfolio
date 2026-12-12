@@ -138,6 +138,12 @@ html.motion .avatar-wrap[data-h]{transform:scale(.4)}
 .inrow{display:flex;gap:8px;align-items:center}
 .inrow input{flex:1;border:0;outline:0;font:inherit;font-size:16.5px;padding:14px 12px;background:transparent;color:var(--ink);min-width:0}
 .inrow input::placeholder{color:#8aa0b6}
+.mic{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--sky4);background:#fff;color:var(--acc);display:grid;place-items:center;transition:background .25s,color .25s,border-color .25s,box-shadow .25s}
+.mic:hover:not(:disabled){border-color:var(--sky2);box-shadow:0 6px 16px rgba(3,105,161,.18)}
+.mic:disabled{opacity:.45;cursor:default}
+.mic.on{background:#dc2626;border-color:#dc2626;color:#fff;animation:micpulse 1.4s ease-out infinite}
+@keyframes micpulse{0%{box-shadow:0 0 0 0 rgba(220,38,38,.45)}100%{box-shadow:0 0 0 12px rgba(220,38,38,0)}}
+.mic-err{margin-top:8px;font-size:13.5px;color:#b42318}
 .send{position:relative;overflow:hidden;flex:none;width:48px;height:48px;border-radius:50%;border:0;background:var(--acc);color:#fff;font-size:20px;display:grid;place-items:center;transition:background .25s,box-shadow .25s,opacity .25s}
 .send span{display:block}
 .send:hover:not(:disabled){background:var(--acch);box-shadow:0 10px 24px rgba(3,105,161,.35)}
@@ -206,9 +212,12 @@ html.motion .avatar-wrap[data-h]{transform:scale(.4)}
 .chat.main .inrow:focus-within{background:#fff;border-color:var(--sky3);box-shadow:0 0 0 4px rgba(186,230,253,.45)}
 .chat.main .inrow input{font-size:18px;padding:14px 10px}
 .chat.main .inrow input::placeholder{color:#6f8aa6}
+.chat.main .mic{width:50px;height:50px}
 .chat.main .send{width:54px;height:54px;font-size:22px;background:linear-gradient(135deg,var(--sky2),var(--acc));box-shadow:0 10px 26px rgba(3,105,161,.32)}
 .chat.main .send:hover:not(:disabled){box-shadow:0 14px 32px rgba(3,105,161,.42)}
 .send:disabled{opacity:1;background:var(--sky4)!important;box-shadow:none!important}
+/* Phones: like messaging apps, the mic takes the send button's place while the box is empty */
+@media (max-width:620px){.inrow.voice:not(.typed) .send{display:none}.inrow.voice.typed .mic:not(.on){display:none}.chat.main .mic{width:48px;height:48px}}
 .chat.main .msgs{margin-bottom:10px}
 .chat.main .chips{padding:12px 2px 2px;align-items:center}
 .chips-k{margin-right:4px;font-size:11.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
