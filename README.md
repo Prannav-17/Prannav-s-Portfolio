@@ -20,7 +20,7 @@ app/                      Pages and server routes (Next.js app router)
   icon.png, opengraph-image.jpg, twitter-image.jpg   Favicon and link-preview images
 
 components/               UI pieces
-  Chat.tsx                The assistant UI: messages, voice input, read-aloud, formatting
+  Chat.tsx                The assistant UI: messages, voice input, formatting
   ChatCaseStudy.tsx       "How it works" panel inside the chat
   Header.tsx              Floating nav
   Motion.tsx              Scroll and intro animations

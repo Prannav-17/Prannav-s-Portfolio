@@ -180,41 +180,21 @@ for (const [name, opts] of Object.entries(profiles)) {
     await noOverflow(vp, "home with mic");
     await vp.close();
   });
-  // Speech stand-in: records what would be read aloud
-  const fakeSpeech = () => {
-    window.__spoken = [];
-    const ss = { speaking: false, cancel() {}, getVoices: () => [], addEventListener() {}, removeEventListener() {},
-      speak(u) { if (u.text.trim()) window.__spoken.push(u.text); setTimeout(() => u.onend?.(), 30); } };
-    Object.defineProperty(window, "speechSynthesis", { value: ss, configurable: true });
-  };
-  await step("a misheard 'Pranav' is corrected, and a spoken question's answer is read aloud", async () => {
+  await step("a misheard spoken question ('um as pranav built…') is cleaned up and answered in English, with no read-aloud", async () => {
     const vp = await ctx.newPage();
-    await vp.addInitScript(fakeSpeech);
     await vp.addInitScript(() => {
-      class FakeRec { start() { setTimeout(() => { this.onresult?.({ results: [[{ transcript: "what has pranav built" }]] }); this.onend?.(); }, 200); } stop() { this.onend?.(); } abort() {} }
+      class FakeRec { start() { setTimeout(() => { this.onresult?.({ results: [[{ transcript: "um as pranav built any products himself" }]] }); this.onend?.(); }, 200); } stop() { this.onend?.(); } abort() {} }
       window.webkitSpeechRecognition = FakeRec; window.SpeechRecognition = undefined;
     });
     await vp.goto(BASE, { waitUntil: "networkidle" });
     const mic = vp.getByRole("button", { name: "Speak your question" });
     await (mobile ? mic.tap() : mic.click());
-    await vp.waitForFunction(() => document.querySelector(".inrow input").value === "what has Prannav built", null, { timeout: 5000 });
+    await vp.waitForFunction(() => document.querySelector(".inrow input").value === "Has Prannav built any products himself", null, { timeout: 5000 });
     await (mobile ? vp.locator(".send").tap() : vp.locator(".send").click());
-    await vp.waitForFunction(() => (window.__spoken ?? []).join(" ").includes("two live apps"), null, { timeout: 20000 });
-    if (!/Let's Match/.test(await vp.locator(".msg.a").last().innerText())) throw new Error("corrected question not answered");
-    await vp.close();
-  });
-  await step("Listen reads a typed answer aloud, with the email and phone spoken naturally", async () => {
-    const vp = await ctx.newPage();
-    await vp.addInitScript(fakeSpeech);
-    await vp.goto(BASE, { waitUntil: "networkidle" });
-    await vp.locator(".inrow input").fill("How can I contact him?"); await vp.locator(".inrow input").press("Enter");
     await vp.waitForFunction(() => { const a = [...document.querySelectorAll(".msg.a")].pop(); return a && !a.querySelector(".dots"); }, null, { timeout: 20000 });
-    if ((await vp.evaluate(() => window.__spoken.length)) !== 0) throw new Error("typed question was read aloud without asking");
-    const listen = vp.locator(".msg.a").last().getByRole("button", { name: "Read answer aloud" });
-    await (mobile ? listen.tap() : listen.click());
-    const said = await vp.evaluate(() => window.__spoken.join(" "));
-    if (/@|\*\*|99400/.test(said) || !/at i i m k live dot com/.test(said)) throw new Error("not spoken naturally: " + said.slice(0, 160));
-    await noOverflow(vp, "answer with Listen button");
+    const a = await vp.locator(".msg.a").last().innerText();
+    if (!/Let's Match/.test(a) || /\b(construiu|aplicativos|além)\b/.test(a)) throw new Error("not answered in English: " + a.slice(0, 120));
+    if (await vp.locator(".listen").count()) throw new Error("read-aloud button still shown");
     await vp.close();
   });
   await step("blocked microphone shows a clear message", async () => {
