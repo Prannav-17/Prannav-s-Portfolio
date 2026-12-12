@@ -95,6 +95,66 @@ function useVoice(onText: (t: string) => void, onDone: () => void) {
   return { ok: !!Ctor, on, err, start, stop };
 }
 
+// Speech-to-text has no way to learn names, so common mishearings are corrected before they reach the box
+const HEARD: [RegExp, string][] = [
+  [/\b(?:pr[ae]n{1,2}a{1,2}[vwb]|pr[ae]n{1,2}o[vwb]|pran (?:nav|of|ov|av)|prana v|prannab|pranaw|pranoy)(?=\b|')/gi, "Prannav"],
+  [/\bflip ?c?k?art\b|\bflip cart\b/gi, "Flipkart"], [/\bzoom ?info\b/gi, "ZoomInfo"], [/\bfresh ?works\b/gi, "Freshworks"],
+  [/\blets? match\b/gi, "Let's Match"], [/\blum[ei]n\b|\bloomin\b/gi, "Lumen"], [/\bhe ?lix\b|\bhee ?lix\b/gi, "Helix"],
+  [/\b(?:rev[eo]ra|rivera|ravora)\b/gi, "Revora"], [/\bpeople ?o\.? ?s\b/gi, "PeopleOS"], [/\bi ?i ?m (?:kozhikode|calicut|k)\b/gi, "IIM Kozhikode"],
+  [/\btrust shield\b/gi, "Trust Shield"], [/\bwayfarer\b|\bway ?plorer\b/gi, "Wayplorer"],
+];
+const fixHeard = (t: string) => HEARD.reduce((x, [re, to]) => x.replace(re, to), t);
+
+// Read aloud: the browser's built-in voices. Markdown, the email and the phone number are rewritten so they sound natural,
+// and long answers are spoken a sentence at a time (Chrome cuts off a single long utterance).
+const spoken = (t: string) => t
+  .replace(/\*\*/g, "").replace(/^\s*(?:[-*•]|\d+[.)])\s+/gm, "").replace(/\n+/g, ". ")
+  .replace(/prannavb27@iimklive\.com/g, "prannav b 27 at i i m k live dot com").replace(/99400\s?33571/g, "9 9 4 0 0, 3 3 5 7 1")
+  .replace(/~\s?(\d)/g, "about $1").replace(/(\d) ?Mn\b/g, "$1 million").replace(/(\d) ?Cr\b/g, "$1 crore").replace(/\bINR\b/g, "rupees")
+  .replace(/→/g, " to ").replace(/&/g, " and ").replace(/\.\s*\./g, ".");
+function useSpeech() {
+  const [ok, setOk] = useState(false);
+  const [now, setNow] = useState<number | null>(null);
+  const voice = useRef<SpeechSynthesisVoice | null>(null);
+  useEffect(() => {
+    const ss = window.speechSynthesis; if (!ss) return;
+    setOk(true);
+    // Prefer an Indian English voice, then any natural-sounding English one
+    const pick = () => {
+      const v = ss.getVoices().filter((x) => /^en/i.test(x.lang));
+      voice.current = v.find((x) => /en[-_]IN/i.test(x.lang)) ?? v.find((x) => /natural|google|premium|enhanced/i.test(x.name)) ?? v.find((x) => /en[-_](GB|US)/i.test(x.lang)) ?? v[0] ?? null;
+    };
+    pick(); ss.addEventListener?.("voiceschanged", pick);
+    const end = () => ss.cancel();
+    window.addEventListener("pagehide", end);
+    return () => { ss.removeEventListener?.("voiceschanged", pick); window.removeEventListener("pagehide", end); ss.cancel(); };
+  }, []);
+  const stop = () => { window.speechSynthesis?.cancel(); setNow(null); };
+  const say = (id: number, text: string) => {
+    const ss = window.speechSynthesis; if (!ss) return;
+    ss.cancel();
+    const parts = spoken(text).match(/[^.!?]+[.!?]*/g)?.map((x) => x.trim()).filter(Boolean) ?? [];
+    if (!parts.length) return;
+    setNow(id);
+    parts.forEach((p, i) => {
+      const u = new SpeechSynthesisUtterance(p);
+      if (voice.current) { u.voice = voice.current; u.lang = voice.current.lang; } else u.lang = "en-IN";
+      u.rate = 1.02;
+      if (i === parts.length - 1) { u.onend = () => setNow((n) => (n === id ? null : n)); u.onerror = u.onend; }
+      ss.speak(u);
+    });
+  };
+  // iPhones only allow speech that starts from a tap: a silent word during the mic tap unlocks reading the answer later
+  const unlock = () => { const ss = window.speechSynthesis; if (ss && !ss.speaking) { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; ss.speak(u); } };
+  return { ok, now, say, stop, unlock };
+}
+
+const SpeakerIcon = ({ on }: { on: boolean }) => (
+  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    {on ? <rect x="6" y="6" width="12" height="12" rx="2" /> : <><path d="M11 5 6 9H3v6h3l5 4z" /><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" /></>}
+  </svg>
+);
+
 const MicIcon = () => (
   <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" />
@@ -118,7 +178,10 @@ export default function Chat({ project, compact = false, placeholder, starters: 
     return () => io.disconnect();
   }, []);
   const input = useRef<HTMLInputElement>(null);
-  const voice = useVoice((t) => setQ(t.slice(0, 300)), () => input.current?.focus());
+  const speech = useSpeech();
+  // A question asked by voice gets its answer read aloud; a typed one waits for the Listen button
+  const spokenQ = useRef(false);
+  const voice = useVoice((t) => { spokenQ.current = true; setQ(fixHeard(t).slice(0, 300)); }, () => input.current?.focus());
   const hint = useTypedHint(!compact && !focus && !q && onScreen);
   // A new answer opens at its first line, not its last, so long answers read top-down (matters most on phones)
   useEffect(() => {
@@ -140,12 +203,14 @@ export default function Chat({ project, compact = false, placeholder, starters: 
 
   async function ask(text: string) {
     const t = text.trim(); if (!t || busy) return;
-    voice.stop();
+    voice.stop(); speech.stop();
+    const readAloud = spokenQ.current && speech.ok; spokenQ.current = false;
     setHow(false); setQ(""); setMsgs((m) => [...m, { role: "u", text: t }]); setBusy(true);
     try {
       const r = await fetch("/api/ask", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ q: t, project }) });
       const j = await r.json();
       setMsgs((m) => [...m, { role: "a", text: j.answer, cards: j.cards }]);
+      if (readAloud) speech.say(msgs.length + 1, j.answer); // the answer lands after this question's own message
     } catch {
       setMsgs((m) => [...m, { role: "a", text: "Something went wrong. You can reach Prannav at prannavb27@iimklive.com or 99400 33571." }]);
     } finally { setBusy(false); }
@@ -173,6 +238,12 @@ export default function Chat({ project, compact = false, placeholder, starters: 
           {msgs.map((m, i) => (
             <div key={i} className={`msg ${m.role}`}>
               {m.role === "a" ? <Rich text={m.text} /> : m.text}
+              {m.role === "a" && speech.ok && (
+                <button type="button" className={`listen${speech.now === i ? " on" : ""}`} onClick={() => (speech.now === i ? speech.stop() : speech.say(i, m.text))}
+                  aria-label={speech.now === i ? "Stop reading" : "Read answer aloud"} aria-pressed={speech.now === i}>
+                  <SpeakerIcon on={speech.now === i} />{speech.now === i ? "Stop" : "Listen"}
+                </button>
+              )}
               {m.cards && m.cards.length > 0 && (
                 <div className="cards">
                   {m.cards.map((c) => (
@@ -189,11 +260,11 @@ export default function Chat({ project, compact = false, placeholder, starters: 
         </div>
       )}
       <form className={`inrow${voice.ok ? " voice" : ""}${q.trim() ? " typed" : ""}`} onSubmit={(e) => { e.preventDefault(); ask(q); }}>
-        <input ref={input} value={q} onChange={(e) => setQ(e.target.value)} maxLength={300} aria-label="Ask a question about Prannav"
+        <input ref={input} value={q} onChange={(e) => { spokenQ.current = false; setQ(e.target.value); }} maxLength={300} aria-label="Ask a question about Prannav"
           onFocus={() => setFocus(true)} onBlur={() => setFocus(false)}
           placeholder={voice.on ? "Listening… ask your question" : compact ? placeholder ?? "Ask anything about Prannav" : focus ? "Ask anything about Prannav" : hint} />
         {voice.ok && (
-          <button type="button" className={`mic${voice.on ? " on" : ""}`} disabled={busy} onClick={() => (voice.on ? voice.stop() : voice.start())}
+          <button type="button" className={`mic${voice.on ? " on" : ""}`} disabled={busy} onClick={() => { if (voice.on) voice.stop(); else { speech.stop(); speech.unlock(); voice.start(); } }}
             aria-label={voice.on ? "Stop listening" : "Speak your question"} aria-pressed={voice.on} title={voice.on ? "Stop listening" : "Speak your question"}>
             <MicIcon />
           </button>

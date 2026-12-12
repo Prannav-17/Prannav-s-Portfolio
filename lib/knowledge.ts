@@ -4,7 +4,7 @@ export type Entry = { id: string; category: string; questions: string[]; answer:
 export const KB = raw as unknown as { fallback: string; never_share: string[]; entries: Entry[] };
 
 const STOP = new Set("a an the of to is in on for and or what who how does do did he his him prannav about tell me it with any can i you be are was has have this that there where when which show give share send please good should we us our you your my know kind so far much many get would could like really also all some more been as at by from if not no yes out up want need someone his there".split(" "));
-const SYN: Record<string, string> = { resume: "cv", biodata: "cv", curriculum: "cv", salary: "compensation", ctc: "compensation", pay: "compensation", package: "compensation", mail: "email", expectation: "expected", expectations: "expected", relocate: "relocation", hobby: "hobbies", project: "projects", product: "products", app: "apps" };
+const SYN: Record<string, string> = { resume: "cv", biodata: "cv", curriculum: "cv", salary: "compensation", ctc: "compensation", pay: "compensation", package: "compensation", mail: "email", expectation: "expected", expectations: "expected", relocate: "relocation", pranav: "prannav", pranab: "prannav", pranov: "prannav", pranavs: "prannav", flipcart: "flipkart", hobby: "hobbies", project: "projects", product: "products", app: "apps" };
 const stem = (w: string) => (w.length > 4 && w.endsWith("s") && !w.endsWith("ss") ? w.slice(0, -1) : w);
 const tok = (s: string) =>
   (s.toLowerCase().replace(/[\u2018\u2019]/g, "'").match(/[a-z0-9']+/g) ?? [])
